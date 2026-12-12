@@ -1,344 +1,135 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="TiedChain is an AI-powered supply chain intelligence platform for demand forecasting, inventory optimization and smarter purchasing decisions." />
-  <title>TiedChain | AI Supply Chain Intelligence</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore demand forecasting, stock recovery and practical AI services for wholesalers and distributors.">
+  <title>Inventory planning tools and AI services | TiedChain</title>
+  <link rel="icon" href="/assets/tiedchain.webp">
+  <link rel="preload" href="/assets/dm-sans-700Bold.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="/assets/site.css">
+  <script type="module" src="/assets/nav.mjs"></script>
+  <script type="module" src="/assets/app.mjs"></script>
 </head>
-<body>
-  <header class="site-header">
-    <div class="container nav">
-      <a class="brand" href="#home" aria-label="TiedChain home">
-        <img src="tiedchain-logo.jpg" alt="TiedChain logo" />
-      </a>
-
-      <button class="menu-button" aria-label="Open menu" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-
-      <nav class="nav-links">
-        <a href="#platform">Platform</a>
-        <a href="#solutions">Solutions</a>
-        <a href="#how-it-works">How it works</a>
-        <a href="#industries">Industries</a>
-        <a href="#contact">Contact</a>
-        <a class="button button-small" href="mailto:tiedchain1@gmail.com?subject=TiedChain%20Demo%20Request">
-          Request a Demo
-        </a>
+<body data-tool="home">
+  <a class="skip" href="#main">Skip to content</a>
+  <header id="home" class="site-header">
+    <div class="wrap nav-row">
+      <a class="brand" href="/" aria-label="TiedChain home"><img src="/assets/tiedchain.webp" width="56" height="42" alt=""><span>TiedChain</span></a>
+      <button type="button" class="menu-trigger" aria-controls="primary-nav" aria-expanded="false" aria-label="Open menu"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Menu"></use></svg><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#X"></use></svg></button>
+      <nav id="primary-nav" aria-label="Main navigation">
+        <a href="/" aria-current="page">Home</a>
+        <details class="tool-picker">
+          <summary class="">Planning tools <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ChevronDown"></use></svg></summary>
+          <div class="picker-list">
+            <a href="/forecasting-demo/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ChartLine"></use></svg> Demand Forecasting</a>
+            <a href="/stock-recovery/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#PackageSearch"></use></svg> Stock Recovery Analyzer</a>
+          </div>
+        </details>
+        <a href="/ai-solutions">AI services</a>
+        <a href="/#founder">About the founder</a>
       </nav>
+      <a class="button contact" href="/ai-solutions#request"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Mail"></use></svg>Get in touch</a>
     </div>
   </header>
-
-  <main>
-    <section class="hero" id="home">
-      <div class="hero-glow hero-glow-one"></div>
-      <div class="hero-glow hero-glow-two"></div>
-
-      <div class="container hero-grid">
-        <div class="hero-copy reveal">
-          <div class="eyebrow">AI SUPPLY CHAIN INTELLIGENCE</div>
-          <h1>Turn supply chain data into better decisions.</h1>
-          <p class="hero-text">
-            Forecast demand, optimize inventory and improve purchasing decisions
-            through one intelligent platform.
-          </p>
-
-          <div class="hero-actions">
-            <a class="button" href="mailto:tiedchain1@gmail.com?subject=TiedChain%20Demo%20Request">
-              Request a Demo
-            </a>
-            <a class="button button-secondary" href="#platform">Explore the Platform</a>
-          </div>
-
-          <div class="hero-benefits">
-            <span>Better demand visibility</span>
-            <span>Lower excess inventory</span>
-            <span>Faster planning decisions</span>
+  <main id="main">
+    <section id="industries" class="intro" aria-labelledby="headline">
+      <div class="wrap intro-grid">
+        <div class="intro-copy">
+          <p class="eyebrow">For wholesalers &amp; distributors</p>
+          <h1 id="headline">Smarter inventory.<br><em>Practical AI.</em></h1>
+          <p class="lead">Forecast demand, reduce excess stock and automate the everyday tasks that slow your team down.</p>
+          <div class="actions">
+            <a class="button primary" href="#tools"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ChartColumnIncreasing"></use></svg>Try planning tools</a>
+            <a class="button outline" href="/ai-solutions"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Sparkles"></use></svg>Explore AI services</a>
           </div>
         </div>
-
-        <div class="dashboard-shell reveal">
-          <div class="dashboard-topbar">
-            <div>
-              <span class="dashboard-label">Supply Chain Overview</span>
-              <strong>Executive Dashboard</strong>
-            </div>
-            <span class="status"><i></i> Live insights</span>
-          </div>
-
-          <div class="kpi-grid">
-            <article class="kpi-card">
-              <span>Forecast Accuracy</span>
-              <strong>94.8%</strong>
-              <small class="positive">↑ Improving</small>
-            </article>
-            <article class="kpi-card">
-              <span>Inventory Health</span>
-              <strong>87%</strong>
-              <small>Balanced stock</small>
-            </article>
-            <article class="kpi-card">
-              <span>Products at Risk</span>
-              <strong>12</strong>
-              <small>Need attention</small>
-            </article>
-          </div>
-
-          <div class="chart-card">
-            <div class="chart-heading">
-              <div>
-                <span>Demand outlook</span>
-                <strong>Actual vs Forecast</strong>
-              </div>
-              <span class="chart-period">Next 6 months</span>
-            </div>
-
-            <div class="chart">
-              <div class="chart-lines"></div>
-              <svg viewBox="0 0 620 230" preserveAspectRatio="none" aria-label="Demand forecast chart">
-                <defs>
-                  <linearGradient id="areaGradient" x1="0" x2="0" y1="0" y2="1">
-                    <stop offset="0%" stop-color="#2563eb" stop-opacity=".28"/>
-                    <stop offset="100%" stop-color="#2563eb" stop-opacity="0"/>
-                  </linearGradient>
-                </defs>
-                <path class="area" d="M0,180 C70,170 75,125 145,140 C215,155 230,80 300,100 C370,122 395,45 465,70 C535,95 555,40 620,30 L620,230 L0,230 Z"/>
-                <path class="actual-line" d="M0,180 C70,170 75,125 145,140 C215,155 230,80 300,100"/>
-                <path class="forecast-line" d="M300,100 C370,122 395,45 465,70 C535,95 555,40 620,30"/>
-              </svg>
-            </div>
-          </div>
-
-          <div class="insight-card">
-            <div class="insight-icon">AI</div>
-            <div>
-              <span>Recommended action</span>
-              <strong>Increase replenishment for high-growth products.</strong>
-            </div>
-          </div>
+        <div class="scene">
+          <img src="/assets/distribution.webp" srcset="/assets/distribution-sm.webp 800w, /assets/distribution.webp 1536w" sizes="(max-width:760px) 100vw, (min-width:1400px) 770px, 56vw" alt="Warehouse with automated parcel handling, a delivery truck and a demand chart" width="1536" height="1024" fetchpriority="high">
         </div>
       </div>
     </section>
-
-    <section class="outcomes">
-      <div class="container outcomes-grid">
-        <div><strong>Plan smarter</strong><span>with clearer demand signals</span></div>
-        <div><strong>Buy better</strong><span>with informed recommendations</span></div>
-        <div><strong>Stock efficiently</strong><span>with greater inventory control</span></div>
-        <div><strong>Act faster</strong><span>with actionable insights</span></div>
+    <section class="wrap explore" id="tools" aria-label="Planning tools">
+      <article class="feature" aria-labelledby="forecast-title">
+        <div class="feature-top">
+          <span class="symbol"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ChartSpline"></use></svg></span>
+          <div><h2 id="forecast-title">Demand Forecasting</h2><p>Estimate how much to order from past sales.</p></div>
+        </div>
+        <div class="sample-line">Sample data · Sparkling water</div>
+        <div class="mini-chart">
+          <div class="preview-chart"><canvas id="chart" role="img" aria-label="Monthly sales and a six-month demand forecast for sparkling water"></canvas></div>
+          <div class="legend"><span>Actual sales</span><span>Forecast</span></div>
+        </div>
+        <dl class="preview-values"><div><dt>6-month demand</dt><dd id="demo-demand">—</dd></div><div><dt>Suggested order</dt><dd id="demo-order">—</dd></div></dl>
+        <div class="feature-actions">
+          <a class="button primary" id="forecasting-demo-sample" aria-label="Try the forecasting demo" href="/forecasting-demo/?sample=1#results"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Play"></use></svg>Try the demo</a>
+          <a aria-label="Use my data for forecasting" href="/forecasting-demo/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#FileSpreadsheet"></use></svg>Use my data</a>
+        </div>
+      </article>
+      <article class="feature stock" aria-labelledby="stock-title">
+        <div class="feature-top">
+          <span class="symbol"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Boxes"></use></svg></span>
+          <div><h2 id="stock-title">Stock Recovery Analyzer</h2><p>See how discounts affect revenue and profit.</p></div>
+        </div>
+        <div class="sample-line">Sample data · 350 units of lime sparkling water</div>
+        <div class="mini-chart slider-box">
+          <div class="between"><label for="discount">Discount on the €8.50 list price</label><output id="discount-value" for="discount">10%</output></div>
+          <input id="discount" type="range" min="0" max="20" value="10" step="1">
+          <div class="between"><span>0%</span><span>20%</span></div>
+          <div class="price-line"><span>Price after discount</span><strong id="net-price">—</strong></div>
+          <p>Unit cost is €4.80. This example assumes all units sell.</p>
+        </div>
+        <dl class="preview-values" aria-live="polite"><div><dt>Potential revenue</dt><dd id="demo-revenue">—</dd></div><div><dt>Gross profit</dt><dd id="demo-profit">—</dd></div></dl>
+        <div class="feature-actions">
+          <a class="button primary" id="stock-recovery-sample" aria-label="Try the stock recovery demo" href="/stock-recovery/?sample=1#results"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Play"></use></svg>Try the demo</a>
+          <a aria-label="Use my data for stock recovery" href="/stock-recovery/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#FileSpreadsheet"></use></svg>Use my data</a>
+        </div>
+      </article>
+      <p class="privacy"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ShieldCheck"></use></svg>No sign-up needed. Your spreadsheet stays in your browser.</p>
+    </section>
+    <section id="services" class="services-band">
+      <div class="wrap">
+        <p class="eyebrow">AI services</p>
+        <div class="between"><h2>Start with a task your team does every day.</h2><a class="button outline" href="/ai-solutions#request"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#MessageSquareText"></use></svg>Discuss a project</a></div>
+        <div class="service-list"><article>
+          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Workflow"></use></svg><h3>Business automation</h3>
+          <p>Combine branch reports, flag low stock and prepare a draft order for review.</p>
+          <a href="/ai-solutions?service=automation#example" aria-label="See an example of business automation">See an example</a>
+        </article>
+<article>
+          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Bot"></use></svg><h3>Custom AI assistants</h3>
+          <p>Help staff answer questions using your product sheets and internal procedures.</p>
+          <a href="/ai-solutions?service=assistants#example" aria-label="See an example of a custom AI assistant">See an example</a>
+        </article>
+<article>
+          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#GraduationCap"></use></svg><h3>AI staff training</h3>
+          <p>Practise drafting supplier emails and checking AI summaries against the original reports.</p>
+          <a href="/ai-solutions?service=training#example" aria-label="See an example of AI staff training">See an example</a>
+        </article></div>
       </div>
     </section>
-
-    <section class="section" id="platform">
-      <div class="container">
-        <div class="section-heading reveal">
-          <div class="eyebrow">THE PLATFORM</div>
-          <h2>Intelligence for every planning decision.</h2>
-          <p>
-            TiedChain connects forecasting, inventory and purchasing intelligence
-            in one clear decision-support environment.
-          </p>
-        </div>
-
-        <div class="feature-grid">
-          <article class="feature-card reveal">
-            <div class="feature-icon">01</div>
-            <h3>AI Demand Forecasting</h3>
-            <p>Identify demand patterns and create reliable forward-looking plans.</p>
-          </article>
-
-          <article class="feature-card reveal">
-            <div class="feature-icon">02</div>
-            <h3>Inventory Intelligence</h3>
-            <p>Improve availability while reducing slow-moving and excess inventory.</p>
-          </article>
-
-          <article class="feature-card reveal">
-            <div class="feature-icon">03</div>
-            <h3>Purchasing Optimization</h3>
-            <p>Understand what to order, when to order and how much to order.</p>
-          </article>
-
-          <article class="feature-card reveal">
-            <div class="feature-icon">04</div>
-            <h3>ABC Analysis</h3>
-            <p>Prioritize products based on their contribution and business importance.</p>
-          </article>
-
-          <article class="feature-card reveal">
-            <div class="feature-icon">05</div>
-            <h3>Performance Analytics</h3>
-            <p>Track KPIs, forecast accuracy, stock health and operational trends.</p>
-          </article>
-
-          <article class="feature-card reveal">
-            <div class="feature-icon">06</div>
-            <h3>Decision Support</h3>
-            <p>Turn complex operational data into clear, actionable recommendations.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section soft-section" id="solutions">
-      <div class="container split-section">
-        <div class="section-heading reveal">
-          <div class="eyebrow">WHY TIEDCHAIN</div>
-          <h2>Built for real supply chain challenges.</h2>
-          <p>
-            Move from manual analysis and fragmented information to confident,
-            consistent and data-driven decisions.
-          </p>
-        </div>
-
-        <div class="benefit-list reveal">
-          <div class="benefit-item">
-            <span>01</span>
-            <div>
-              <h3>Reduce excess inventory</h3>
-              <p>Identify overstock risks before they become costly.</p>
-              
-<div style="margin-top:18px;padding:18px;border:1px solid #cbdcff;border-radius:12px;background:#eef5ff;">
-  <h4 style="margin:0 0 8px;">Stock Recovery Analyzer</h4>
-  <p style="margin:0 0 14px;">
-    Analyze unsold inventory, evaluate discount scenarios,
-    and recover stock value.
-  </p>
-  <a href="/stock-recovery/"
-     style="display:inline-block;background:#285cf0;color:white;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:700;">
-    Launch App &rarr;
-  </a>
-</div>
-
-            </div>
-          </div>
-          <div class="benefit-item">
-            <span>02</span>
-            <div>
-              <h3>Improve planning accuracy</h3>
-              <p>Use multiple analytical approaches to support stronger forecasts.</p>
-
-              <div style="margin-top:18px;padding:18px;border:1px solid #cbdcff;border-radius:12px;background:#eef5ff;">
-                <h4 style="margin:0 0 8px;">Sales Forecasting &amp; Order Planning</h4>
-                <p style="margin:0 0 14px;">
-                  Forecast future sales, compare forecasting methods, and calculate suggested order quantities based on your inventory.
-                </p>
-                <a href="/forecasting-demo/"
-                   style="display:inline-block;background:#285cf0;color:white;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:700;">
-                  Launch Demo &rarr;
-                </a>
-              </div>
-            </div>
-          </div>
-          <div class="benefit-item">
-            <span>03</span>
-            <div>
-              <h3>Make faster decisions</h3>
-              <p>Bring the right information together in one clear view.</p>
-            </div>
-          </div>
-          <div class="benefit-item">
-            <span>04</span>
-            <div>
-              <h3>Gain operational visibility</h3>
-              <p>Understand product, inventory and purchasing performance.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="how-it-works">
-      <div class="container">
-        <div class="section-heading centered reveal">
-          <div class="eyebrow">HOW IT WORKS</div>
-          <h2>From operational data to confident action.</h2>
-        </div>
-
-        <div class="steps">
-          <article class="step reveal">
-            <span>1</span>
-            <h3>Connect</h3>
-            <p>Bring together the business data already available in your organization.</p>
-          </article>
-          <article class="step reveal">
-            <span>2</span>
-            <h3>Analyze</h3>
-            <p>TiedChain evaluates demand, stock and purchasing patterns.</p>
-          </article>
-          <article class="step reveal">
-            <span>3</span>
-            <h3>Decide</h3>
-            <p>Receive clear forecasts, alerts and recommendations.</p>
-          </article>
-          <article class="step reveal">
-            <span>4</span>
-            <h3>Improve</h3>
-            <p>Track results and continuously strengthen planning performance.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section soft-section" id="industries">
-      <div class="container">
-        <div class="section-heading reveal">
-          <div class="eyebrow">INDUSTRIES</div>
-          <h2>Designed for dynamic supply chains.</h2>
-        </div>
-
-        <div class="industry-grid">
-          <div class="industry-card reveal">Wholesale Distribution</div>
-          <div class="industry-card reveal">FMCG</div>
-          <div class="industry-card reveal">Retail</div>
-          <div class="industry-card reveal">Manufacturing</div>
-          <div class="industry-card reveal">Logistics</div>
-        </div>
-      </div>
-    </section>
-
-    <section class="cta-section" id="contact">
-      <div class="container cta-card reveal">
+    <section id="founder" aria-labelledby="founder-name">
+      <div id="contact" class="wrap founder-grid">
         <div>
-          <div class="eyebrow light">START A CONVERSATION</div>
-          <h2>Ready to make smarter supply chain decisions?</h2>
-          <p>Contact TiedChain to discuss your planning and inventory challenges.</p>
+          <p class="eyebrow">About the founder</p>
+          <h2 id="founder-name">Despoina Karasakalidou</h2>
+          <p class="role-title">Founder at TiedChain</p>
+          <div class="channels"><a href="mailto:tiedchain1@gmail.com"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Mail"></use></svg>tiedchain1@gmail.com</a></div>
         </div>
-        <a class="button button-light" href="mailto:tiedchain1@gmail.com?subject=TiedChain%20Demo%20Request">
-          Request a Demo
-        </a>
+        <div class="bio">
+          <p>I work in purchasing, demand forecasting and inventory planning in the food and beverage wholesale sector.</p>
+          <p>I built TiedChain to help buyers answer the questions I face every day. How much should we order? Which products are moving too slowly? What can we automate while keeping the buyer in control?</p>
+        </div>
       </div>
     </section>
   </main>
-
-  <footer>
-    <div class="container footer-grid">
-      <div class="footer-brand">
-        <img src="tiedchain-logo.jpg" alt="TiedChain" />
-        <p>AI Supply Chain Intelligence Platform</p>
-      </div>
-
-      <div class="footer-links">
-        <a href="#platform">Platform</a>
-        <a href="#solutions">Solutions</a>
-        <a href="#industries">Industries</a>
-        <a href="mailto:tiedchain1@gmail.com">tiedchain1@gmail.com</a>
-      </div>
-    </div>
-
-    <div class="container footer-bottom">
-      <span>© <span id="year"></span> TiedChain. All rights reserved.</span>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="signoff"><a href="/">TiedChain</a><small>Smart Supply Predicts Future</small></div>
+      <div class="foot-links"><a href="/#tools">Planning tools</a><a href="/ai-solutions">AI services</a><a href="/#founder">About the founder</a><a href="mailto:tiedchain1@gmail.com?subject=TiedChain%20feedback">Feedback &amp; ideas</a></div>
+      <a class="footer-email" href="mailto:tiedchain1@gmail.com"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Mail"></use></svg>tiedchain1@gmail.com</a>
     </div>
   </footer>
-
-  <script src="script.js"></script>
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4de5044129a44e63ada4f42fe4266069"}'></script><!-- End Cloudflare Web Analytics -->
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4de5044129a44e63ada4f42fe4266069"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
