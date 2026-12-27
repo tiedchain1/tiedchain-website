@@ -1,27 +1,44 @@
-import {importX509,jwtVerify} from 'jose';
+import {importJWK,importX509,jwtVerify} from 'jose';
 
 // Google's documented Firebase ID-token signing certificate endpoint. The browser
 // cannot choose a key URL or send its own verification key.
+const jwkEndpoint='https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 const certEndpoint='https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com';
 export class FirebaseError extends Error {
   constructor(code){super(code);this.code=code}
 }
-function createCertificateResolver(fetcher=fetch){
+export function createCertificateResolver(fetcher=fetch){
   let cache=null,pending=null;
-  async function load(){
-    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+  async function loadFrom(endpoint,format){
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),5000);
     try{
-      const response=await fetcher(certEndpoint,{redirect:'error',signal:controller.signal});
+      const response=await fetcher(endpoint,{redirect:'error',signal:controller.signal});
       if(!response.ok)throw Error('Certificate service unavailable');
       const json=await response.json();
-      const entries=Object.entries(json).filter(([kid,cert])=>/^[\w-]{1,128}$/.test(kid)&&typeof cert==='string'&&cert.startsWith('-----BEGIN CERTIFICATE-----'));
-      if(!entries.length||entries.length>30)throw Error('Certificate service unavailable');
-      const keys=new Map(await Promise.all(entries.map(async ([kid,cert])=>[kid,await importX509(cert,'RS256')])));
+      const validKid=kid=>typeof kid==='string'&&/^[\w-]{1,128}$/.test(kid);
+      let entries;
+      if(format==='jwk'){
+        if(!Array.isArray(json?.keys)||!json.keys.length||json.keys.length>30)throw Error('Certificate service unavailable');
+        entries=json.keys.filter(key=>key?.kty==='RSA'&&key.alg==='RS256'&&key.use==='sig'&&validKid(key.kid)&&typeof key.n==='string'&&typeof key.e==='string')
+          .map(key=>[key.kid,()=>importJWK(key,'RS256')]);
+      }else{
+        if(!json||typeof json!=='object'||Array.isArray(json))throw Error('Certificate service unavailable');
+        entries=Object.entries(json).filter(([kid,cert])=>validKid(kid)&&typeof cert==='string'&&cert.startsWith('-----BEGIN CERTIFICATE-----'))
+          .map(([kid,cert])=>[kid,()=>importX509(cert,'RS256')]);
+      }
+      if(!entries.length||entries.length>30||new Set(entries.map(([kid])=>kid)).size!==entries.length)throw Error('Certificate service unavailable');
+      const keys=new Map(await Promise.all(entries.map(async ([kid,convert])=>[kid,await convert()])));
       const maxAge=Number((response.headers.get('Cache-Control')||'').match(/(?:^|[,\s])max-age=(\d+)/i)?.[1]||0);
-      cache={keys,expires:Date.now()+1000*Math.min(maxAge,21600)};
-      return cache;
-    }catch{throw new FirebaseError('CERTIFICATE_UNAVAILABLE')}
-    finally{clearTimeout(timer)}
+      return {keys,expires:Date.now()+1000*Math.min(maxAge,21600)};
+    }finally{clearTimeout(timer)}
+  }
+  async function load(){
+    // Both fixed HTTPS endpoints return public signing keys for the same Google
+    // service account. Prefer JWKs to avoid runtime-specific X.509 conversion.
+    for(const [endpoint,format] of [[jwkEndpoint,'jwk'],[certEndpoint,'x509']]){
+      try{cache=await loadFrom(endpoint,format);return cache}catch{}
+    }
+    throw new FirebaseError('CERTIFICATE_UNAVAILABLE');
   }
   const currentCertificates=()=>cache&&cache.expires>Date.now()?Promise.resolve(cache):(pending||(pending=load().finally(()=>{pending=null})));
   const resolve=async header=>{
