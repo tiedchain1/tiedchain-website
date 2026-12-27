@@ -8,7 +8,7 @@ test('official signing key resolver caches JWKs and fails closed',async()=>{
  let requests=0;
  const resolver=createCertificateResolver(async(url,options)=>{
    requests++;assert.equal(url,'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com');
-   assert.equal(options.redirect,'error');
+   assert.equal(options.redirect,'manual');
    return Response.json({keys:[jwk]},{headers:{'Cache-Control':'public, max-age=60'}});
  });
  assert.equal(await resolver.ready(),true);
@@ -22,4 +22,17 @@ test('official signing key resolver caches JWKs and fails closed',async()=>{
  for(const [overrides,key,kid] of [[{aud:'wrong-project'}],[{iss:'https://invalid.example'}],[{exp:now-10}],[{auth_time:now-400}],[{firebase:{sign_in_provider:'google.com'}}],[{},wrong],[{},privateKey,'unknown']])await assert.rejects(verify(await issue(overrides,key,kid),project),{code:'INVALID_TOKEN'});
  const unavailable=createCertificateResolver(async()=>Response.json({}, {status:503}));
  await assert.rejects(unavailable.ready(),{code:'CERTIFICATE_UNAVAILABLE'});
+});
+
+test('signing key resolver does not follow redirects',async()=>{
+ const requested=[];
+ const resolver=createCertificateResolver(async(url,options)=>{
+   requested.push(url);assert.equal(options.redirect,'manual');
+   return new Response(null,{status:302,headers:{Location:'https://invalid.example/keys'}});
+ });
+ await assert.rejects(resolver.ready(),{code:'CERTIFICATE_UNAVAILABLE'});
+ assert.deepEqual(requested,[
+   'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com',
+   'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com'
+ ]);
 });

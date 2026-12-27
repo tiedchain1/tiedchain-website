@@ -12,7 +12,9 @@ export function createCertificateResolver(fetcher=fetch){
   async function loadFrom(endpoint,format){
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),5000);
     try{
-      const response=await fetcher(endpoint,{redirect:'error',signal:controller.signal});
+      // Workers with this compatibility date reject redirect:'error'. Manual
+      // mode plus the status check below rejects every redirect without following it.
+      const response=await fetcher(endpoint,{redirect:'manual',signal:controller.signal});
       if(!response.ok)throw Error('Certificate service unavailable');
       const json=await response.json();
       const validKid=kid=>typeof kid==='string'&&/^[\w-]{1,128}$/.test(kid);
@@ -72,3 +74,4 @@ export function createFirebaseVerifier(resolveKey=createCertificateResolver()){
 const certificates=createCertificateResolver();
 export const verifyFirebase=createFirebaseVerifier(certificates);
 export async function firebaseVerificationReady(){try{return await certificates.ready()}catch{return false}}
+
