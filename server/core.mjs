@@ -55,7 +55,7 @@ function cookieValue(req,key){
   const v=c?.slice(key.length+1);
   return safeId(v)?v:null;
 }
-export function createHandler({verifyGoogle,verifyFirebase}){
+export function createHandler({verifyGoogle,verifyFirebase,firebaseVerificationReady}){
   const name='__Host-tc_session';
   const cookie=(v,age)=>({'Set-Cookie':name+'='+v+'; Max-Age='+age+'; HttpOnly; SameSite=Lax; Path=/; Secure'});
   return async function handle(request,env){
@@ -135,6 +135,13 @@ export function createHandler({verifyGoogle,verifyFirebase}){
           return env.ASSETS.fetch(new Request(source,{method}));
         }
         if(!db||!googleId)return error('not_configured',503);
+        // A read-only, rate-limited readiness check exercises the actual public signing keys.
+        if(path==='/api/email/status'){
+          if(!emailEnabled||!firebaseVerificationReady)return result({ready:false},503);
+          if(!await limit('firebase-readiness',client,5,60))return error('rate',429);
+          const ready=await firebaseVerificationReady();
+          return result({ready:ready===true},ready===true?200:503);
+        }
         const visitor=await lookup();
         if(path==='/api/start')return result({visitor:visitor?{...visitor,metrics,owner:owner(visitor),contactMode}:null,local:false,googleId,emailEnabled,firebaseWebKey:emailEnabled?firebaseKey:null,appleEnabled:false,mail:false});
         if(!visitor||!validRole(visitor.role))return error('sign_in',401);

@@ -22,7 +22,7 @@ async function request(method:'signUp'|'signInWithPassword'|'sendOobCode',data:R
    const detail=Array.isArray(body?.error?.details)?body.error.details.find((v:{reason?:string})=>v?.reason&&Object.hasOwn(reasons,v.reason))?.reason:undefined;
    const code=detail||msg.match(/^([A-Z][A-Z0-9_]+)(?:\s*:|$)/)?.[1]||(/API key not valid|invalid API key/i.test(msg)?'API_KEY_INVALID':'');
    const result=reasons[code]||(response.status===403?'email_setup_restricted':response.status===429?'rate':'email_unavailable');
-   throw Object.assign(apiError(result),{providerCode:code});
+   throw apiError(result);
   }
   if(!body||typeof body!=='object')throw apiError('email_provider_response');
   return body;

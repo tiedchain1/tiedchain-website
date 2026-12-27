@@ -15,7 +15,7 @@ test('Email session accepts only verified identity tokens and protects member fi
  const db=database();t.after(()=>db.close());
  let verified=false,called=0;
  const env={...envSetup,DB:db,ASSETS:{fetch:async r=>new Response(new URL(r.url).pathname)}};
- const handle=createHandler({verifyGoogle:async()=>{throw Error('not used')},verifyFirebase:async(token,p)=>{
+ const handle=createHandler({verifyGoogle:async()=>{throw Error('not used')},firebaseVerificationReady:async()=>true,verifyFirebase:async(token,p)=>{
   assert.equal(token,'sample-token');assert.equal(p,project);called++;
   if(!verified)throw new FirebaseError('EMAIL_NOT_VERIFIED');
   return {subject:'email-buyer',email:'buyer@example.com',expires:Math.floor(Date.now()/1000)+3600};
@@ -28,6 +28,7 @@ test('Email session accepts only verified identity tokens and protects member fi
  };
  const start=await get('/api/start');const setup=await start.json();
  assert.equal(setup.emailEnabled,true);assert.equal(setup.firebaseWebKey,fakeKey);
+ assert.deepEqual(await (await get('/api/email/status')).json(),{ready:true});
  assert.match(start.headers.get('Content-Security-Policy'),/connect-src[^;]*https:\/\/identitytoolkit\.googleapis\.com/);
  assert.equal((await post('email/register',{email:'buyer@example.com',password:'fake-password'})).status,409);
  assert.equal((await post('email/session',{idToken:'sample-token'},'https://unrelated.example')).status,403);

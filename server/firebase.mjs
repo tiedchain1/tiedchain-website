@@ -23,13 +23,16 @@ function createCertificateResolver(fetcher=fetch){
     }catch{throw new FirebaseError('CERTIFICATE_UNAVAILABLE')}
     finally{clearTimeout(timer)}
   }
-  return async header=>{
+  const currentCertificates=()=>cache&&cache.expires>Date.now()?Promise.resolve(cache):(pending||(pending=load().finally(()=>{pending=null})));
+  const resolve=async header=>{
     if(header.alg!=='RS256'||typeof header.kid!=='string'||!header.kid||header.kid.length>128)throw new FirebaseError('INVALID_TOKEN');
-    const current=cache&&cache.expires>Date.now()?cache:await (pending||(pending=load().finally(()=>{pending=null})));
+    const current=await currentCertificates();
     const key=current.keys.get(header.kid);
     if(!key)throw new FirebaseError('INVALID_TOKEN');
     return key;
   };
+  resolve.ready=async()=>{await currentCertificates();return true};
+  return resolve;
 }
 export function createFirebaseVerifier(resolveKey=createCertificateResolver()){
   return async function verifyFirebase(idToken,project){
@@ -49,4 +52,6 @@ export function createFirebaseVerifier(resolveKey=createCertificateResolver()){
     return {subject:payload.sub,email:payload.email.trim().toLowerCase(),expires:payload.exp};
   }
 }
-export const verifyFirebase=createFirebaseVerifier();
+const certificates=createCertificateResolver();
+export const verifyFirebase=createFirebaseVerifier(certificates);
+export async function firebaseVerificationReady(){try{return await certificates.ready()}catch{return false}}
