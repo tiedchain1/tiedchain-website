@@ -1,78 +1,52 @@
-import {decodeJwt} from 'jose';
+import {importX509,jwtVerify} from 'jose';
 
-const endpoint='https://identitytoolkit.googleapis.com/v1/accounts:';
-const permitted=new Set(['signUp','signInWithPassword','sendOobCode','lookup']);
+// Google's documented Firebase ID-token signing certificate endpoint. The browser
+// cannot choose a key URL or send its own verification key.
+const certEndpoint='https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com';
 export class FirebaseError extends Error {
   constructor(code){super(code);this.code=code}
 }
-// Keep only known error identifiers from the upstream API, never its raw response.
-const providerReasons=new Set([
-  'API_KEY_INVALID','API_KEY_SERVICE_BLOCKED','API_KEY_HTTP_REFERRER_BLOCKED','API_KEY_IP_ADDRESS_BLOCKED',
-  'SERVICE_DISABLED','CONSUMER_INVALID','CONFIGURATION_NOT_FOUND','PROJECT_NOT_FOUND','OPERATION_NOT_ALLOWED',
-  'ADMIN_ONLY_OPERATION','INVALID_API_KEY','INVALID_EMAIL','INVALID_PASSWORD','EMAIL_NOT_FOUND','USER_DISABLED',
-  'INVALID_LOGIN_CREDENTIALS','EMAIL_EXISTS','WEAK_PASSWORD','PASSWORD_DOES_NOT_MEET_REQUIREMENTS',
-  'TOO_MANY_ATTEMPTS_TRY_LATER','QUOTA_EXCEEDED','INVALID_CONTINUE_URI','UNAUTHORIZED_DOMAIN',
-  'MISSING_RECAPTCHA_TOKEN','INVALID_RECAPTCHA_TOKEN','RECAPTCHA_NOT_ENABLED'
-]);
-function providerError(data,status){
-  const detail=Array.isArray(data?.error?.details)?data.error.details.find(x=>providerReasons.has(x?.reason))?.reason:null;
-  if(detail)return detail;
-  const message=typeof data?.error?.message==='string'?data.error.message:'';
-  const code=message.match(/^([A-Z][A-Z0-9_]+)(?:\s*:|$)/)?.[1];
-  if(providerReasons.has(code))return code;
-  if(/API key not valid|invalid API key/i.test(message))return 'API_KEY_INVALID';
-  if(status===403)return 'PROVIDER_FORBIDDEN';
-  if(status===429)return 'TOO_MANY_ATTEMPTS_TRY_LATER';
-  return 'PROVIDER_ERROR';
-}
-export function createFirebaseRequest(fetcher=fetch){
- return async function request(method,body,key){
-  if(!permitted.has(method))throw new FirebaseError('UNAVAILABLE');
-  const controller=new AbortController();
-  const timer=setTimeout(()=>controller.abort(),12000);
-  try{
-   let response;
-   try{response=await fetcher(endpoint+method+'?key='+encodeURIComponent(key),{
-     method:'POST',headers:{'Content-Type':'application/json','X-Firebase-Locale':'en'},
-     body:JSON.stringify(body),redirect:'error',signal:controller.signal
-   })}catch{throw new FirebaseError('PROVIDER_NETWORK')}
-   let data;
-   try{data=await response.json()}catch{throw new FirebaseError(response.status===403?'PROVIDER_FORBIDDEN':'PROVIDER_RESPONSE')}
-   if(!response.ok)throw new FirebaseError(providerError(data,response.status));
-   if(!data||typeof data!=='object')throw new FirebaseError('PROVIDER_RESPONSE');
-   return data;
-  }finally{clearTimeout(timer)}
- }
-}
-const request=createFirebaseRequest();
-// The server talks directly to Firebase over HTTPS. Client-supplied tokens are never accepted.
-export function createEmailAuth(call=request){
-  const check=(data,project)=>{
-    if(typeof data.idToken!=='string'||typeof data.localId!=='string')throw new FirebaseError('UNAVAILABLE');
-    let claims; try{claims=decodeJwt(data.idToken)}catch{throw new FirebaseError('UNAVAILABLE')}
-    if(claims.aud!==project||claims.iss!=='https://securetoken.google.com/'+project||
-      claims.sub!==data.localId||claims.firebase?.sign_in_provider!=='password')throw new FirebaseError('UNAVAILABLE');
-    return data.idToken;
+function createCertificateResolver(fetcher=fetch){
+  let cache=null,pending=null;
+  async function load(){
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+    try{
+      const response=await fetcher(certEndpoint,{redirect:'error',signal:controller.signal});
+      if(!response.ok)throw Error('Certificate service unavailable');
+      const json=await response.json();
+      const entries=Object.entries(json).filter(([kid,cert])=>/^[\w-]{1,128}$/.test(kid)&&typeof cert==='string'&&cert.startsWith('-----BEGIN CERTIFICATE-----'));
+      if(!entries.length||entries.length>30)throw Error('Certificate service unavailable');
+      const keys=new Map(await Promise.all(entries.map(async ([kid,cert])=>[kid,await importX509(cert,'RS256')])));
+      const maxAge=Number((response.headers.get('Cache-Control')||'').match(/(?:^|[,\s])max-age=(\d+)/i)?.[1]||0);
+      cache={keys,expires:Date.now()+1000*Math.min(maxAge,21600)};
+      return cache;
+    }catch{throw new FirebaseError('CERTIFICATE_UNAVAILABLE')}
+    finally{clearTimeout(timer)}
+  }
+  return async header=>{
+    if(header.alg!=='RS256'||typeof header.kid!=='string'||!header.kid||header.kid.length>128)throw new FirebaseError('INVALID_TOKEN');
+    const current=cache&&cache.expires>Date.now()?cache:await (pending||(pending=load().finally(()=>{pending=null})));
+    const key=current.keys.get(header.kid);
+    if(!key)throw new FirebaseError('INVALID_TOKEN');
+    return key;
   };
-  return async function emailAuth(action,{email,password,key,project,origin}){
-    if(action==='reset'){
-      try{await call('sendOobCode',{requestType:'PASSWORD_RESET',email,continueUrl:origin},key)}
-      catch(err){if(!['EMAIL_NOT_FOUND','USER_DISABLED'].includes(err.code))throw err}
-      return {sent:true};
-    }
-    const data=await call(action==='register'?'signUp':'signInWithPassword',{email,password,returnSecureToken:true},key);
-    const idToken=check(data,project);
-    if(action==='register'||action==='resend'){
-      await call('sendOobCode',{requestType:'VERIFY_EMAIL',idToken,continueUrl:origin},key);
-      return {sent:true};
-    }
-    if(action!=='login')throw new FirebaseError('UNAVAILABLE');
-    const lookup=await call('lookup',{idToken},key);
-    const user=lookup.users?.[0];
-    if(!user||user.localId!==data.localId||user.disabled===true||typeof user.email!=='string'||
-      user.email.toLowerCase()!==email.toLowerCase())throw new FirebaseError('UNAVAILABLE');
-    if(user.emailVerified!==true)throw new FirebaseError('EMAIL_NOT_VERIFIED');
-    return {subject:user.localId,email:user.email};
+}
+export function createFirebaseVerifier(resolveKey=createCertificateResolver()){
+  return async function verifyFirebase(idToken,project){
+    let payload;
+    try{
+      ({payload}=await jwtVerify(idToken,resolveKey,{
+        issuer:'https://securetoken.google.com/'+project,audience:project,algorithms:['RS256'],
+        requiredClaims:['sub','iat','exp','auth_time'],maxTokenAge:'5m',clockTolerance:5
+      }));
+    }catch(err){if(err?.code==='CERTIFICATE_UNAVAILABLE')throw err;throw new FirebaseError('INVALID_TOKEN')}
+    const now=Math.floor(Date.now()/1000);
+    if(typeof payload.sub!=='string'||!payload.sub||payload.sub.length>128||payload.aud!==project||
+       typeof payload.auth_time!=='number'||payload.auth_time>now+5||payload.auth_time<now-305||
+       typeof payload.iat!=='number'||payload.iat>now+5||typeof payload.exp!=='number'||payload.exp<=now||payload.firebase?.sign_in_provider!=='password'||
+       payload.firebase?.tenant||typeof payload.email!=='string')throw new FirebaseError('INVALID_TOKEN');
+    if(payload.email_verified!==true)throw new FirebaseError('EMAIL_NOT_VERIFIED');
+    return {subject:payload.sub,email:payload.email.trim().toLowerCase(),expires:payload.exp};
   }
 }
-export const emailAuth=createEmailAuth();
+export const verifyFirebase=createFirebaseVerifier();

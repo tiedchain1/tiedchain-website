@@ -16,7 +16,7 @@ function MemberEntry({config}:{config:Setup}){
    <p>{config.emailEnabled?"Sign in or create your account to get started.":"Use your Google account to sign up or sign in."}</p>
    {config.googleId?<div className="providers"><GoogleButton clientId={config.googleId}/></div>:
     <Notice msg="Sign-in is temporarily unavailable. Please contact support."/>}
-   {config.emailEnabled&&<EmailAccess/>}
+   {config.emailEnabled&&config.firebaseWebKey&&<EmailAccess webKey={config.firebaseWebKey}/>}
    <div className="member-info">
      <p>New here? Choose Merchant or Student after you sign in. All five tools are free to try. No card required.</p>
      <p>{config.emailEnabled?"Use Google or any valid email address. We save your verified email, account ID, role and trial plan. Files you analyse stay in your browser.":"Use a Gmail or Google Workspace account. We save your email, Google account ID, role and trial plan. Files you analyse stay in your browser."}</p>

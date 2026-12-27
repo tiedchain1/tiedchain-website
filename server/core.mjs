@@ -13,7 +13,7 @@ const now=()=>Math.floor(Date.now()/1000);
 const validRole=role=>role==='merchant'||role==='student';
 const safeId=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
 const emailOf=v=>typeof v==='string' && v.length<=254 && /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[a-zA-Z]{2,}$/.test(v.trim())?v.trim().toLowerCase():'';
-function secure(res,google){
+function secure(res,google,emailEnabled){
   const headers=new Headers(res.headers);
   headers.set('Cache-Control','private, no-store');
   headers.set('Referrer-Policy','strict-origin-when-cross-origin');
@@ -24,10 +24,11 @@ function secure(res,google){
   headers.set('Permissions-Policy','camera=(), microphone=(), geolocation=()');
   headers.set('Strict-Transport-Security','max-age=31536000');
   const g=google?' https://accounts.google.com':'';
+  const firebase=emailEnabled?' https://identitytoolkit.googleapis.com':'';
   headers.set('Content-Security-Policy',[
    "default-src 'self'","base-uri 'none'","form-action 'self'","object-src 'none'","frame-ancestors 'none'",
    "script-src 'self'"+g,"style-src 'self' 'unsafe-inline'"+g,"worker-src 'self' blob:",
-   "img-src 'self' data: blob:","font-src 'self' data: blob:","connect-src 'self' blob:"+g,"frame-src 'self'"+g
+   "img-src 'self' data: blob:","font-src 'self' data: blob:","connect-src 'self' blob:"+g+firebase,"frame-src 'self'"+g
   ].join('; '));
   return new Response(res.body,{status:res.status,headers});
 }
@@ -54,7 +55,7 @@ function cookieValue(req,key){
   const v=c?.slice(key.length+1);
   return safeId(v)?v:null;
 }
-export function createHandler({verifyGoogle,emailAuth}){
+export function createHandler({verifyGoogle,verifyFirebase}){
   const name='__Host-tc_session';
   const cookie=(v,age)=>({'Set-Cookie':name+'='+v+'; Max-Age='+age+'; HttpOnly; SameSite=Lax; Path=/; Secure'});
   return async function handle(request,env){
@@ -63,9 +64,10 @@ export function createHandler({verifyGoogle,emailAuth}){
     const path=url.pathname;
     const method=request.method;
     const googleId=env.AUTH_METHOD==='google'&&/^[\w-]+\.apps\.googleusercontent\.com$/.test(env.GOOGLE_CLIENT_ID||'')?env.GOOGLE_CLIENT_ID:null;
-    const firebaseKey=typeof env.FIREBASE_API_KEY==='string'&&/^[A-Za-z0-9_-]{20,128}$/.test(env.FIREBASE_API_KEY)?env.FIREBASE_API_KEY:null;
-    const firebaseProject=typeof env.FIREBASE_PROJECT_ID==='string'&&/^[a-z][a-z0-9-]{4,29}$/.test(env.FIREBASE_PROJECT_ID)?env.FIREBASE_PROJECT_ID:null;
-    const emailEnabled=!!(firebaseKey&&firebaseProject&&emailAuth);
+    // Publish only the Firebase web SDK key verified against the authorised fingerprint.
+    const firebaseKey=typeof env.FIREBASE_API_KEY==='string'&&/^AIza[A-Za-z0-9_-]{35}$/.test(env.FIREBASE_API_KEY)&&hash(env.FIREBASE_API_KEY)===env.FIREBASE_WEB_KEY_SHA256?env.FIREBASE_API_KEY:null;
+    const firebaseProject=typeof env.FIREBASE_PROJECT_ID==='string'&&env.FIREBASE_PROJECT_ID===env.FIREBASE_WEB_PROJECT_ID?env.FIREBASE_PROJECT_ID:null;
+    const emailEnabled=!!(firebaseKey&&firebaseProject&&verifyFirebase);
     const contactMode=(typeof env.CONTACT_EMAIL?.send==='function'&&emailOf(env.EMAIL_FROM)?'send':'draft');
     const allowed=email=>env.ACCESS_MODE==='members'||(env.ACCESS_MODE==='invite'&&
       (env.INVITED_EMAILS||'').split(',').some(s=>s.trim().toLowerCase()===email.toLowerCase()));
@@ -81,8 +83,9 @@ export function createHandler({verifyGoogle,emailAuth}){
       return (user?.provider==='google'||(emailEnabled&&user?.provider==='firebase'))&&allowed(user.email)?user:null;
     };
     const close=async()=>{if(sid)await sql('DELETE FROM tc_sessions WHERE id_hash=?',sid).run()};
-    const signIn=async(user,provider)=>{
-      const s=token(),life=provider==='firebase'?3600:8*3600;
+    const signIn=async(user,provider,expires)=>{
+      const s=token(),life=provider==='firebase'?Math.min(3600,Math.floor(expires-now())):8*3600;
+      if(!Number.isFinite(life)||life<1)return error('sign_in',401);
       const batch=[sql('DELETE FROM tc_sessions WHERE expires<=? OR id_hash=?',now(),sid||'-'),
         sql('INSERT INTO tc_sessions(id_hash,uid,expires) SELECT ?,uid,? FROM tc_accounts WHERE uid=? AND password IS ?',hash(s),now()+life,user.uid,user.password??null)];
       const [,insert]=await db.batch(batch);
@@ -99,7 +102,7 @@ export function createHandler({verifyGoogle,emailAuth}){
     const clean=()=>db.batch([sql('DELETE FROM tc_challenges WHERE expires<=?',now()),
       sql('DELETE FROM tc_limits WHERE expires<=?',now()),sql('DELETE FROM tc_sessions WHERE expires<=?',now())]);
     const client=request.headers.get('CF-Connecting-IP')||'local';
-    async function federated(provider,subject,rawEmail){
+    async function federated(provider,subject,rawEmail,expires){
       const email=emailOf(rawEmail);
       if(!email||typeof subject!=='string'||!subject||subject.length>255)return error('identity',401);
       if(!allowed(email))return error('invite',403);
@@ -111,7 +114,7 @@ export function createHandler({verifyGoogle,emailAuth}){
         if(!r.meta?.changes)return error('original',409);
         user={uid};
       }else if(user.email!==email)return error('original',409);
-      return signIn(user,provider);
+      return signIn(user,provider,expires);
     }
     async function route(){
       const reading=method==='GET'||method==='HEAD';
@@ -133,7 +136,7 @@ export function createHandler({verifyGoogle,emailAuth}){
         }
         if(!db||!googleId)return error('not_configured',503);
         const visitor=await lookup();
-        if(path==='/api/start')return result({visitor:visitor?{...visitor,metrics,owner:owner(visitor),contactMode}:null,local:false,googleId,emailEnabled,appleEnabled:false,mail:false});
+        if(path==='/api/start')return result({visitor:visitor?{...visitor,metrics,owner:owner(visitor),contactMode}:null,local:false,googleId,emailEnabled,firebaseWebKey:emailEnabled?firebaseKey:null,appleEnabled:false,mail:false});
         if(!visitor||!validRole(visitor.role))return error('sign_in',401);
         if(path==='/api/usage'){
           if(!owner(visitor))return error('not_found',404);
@@ -147,7 +150,7 @@ export function createHandler({verifyGoogle,emailAuth}){
         return env.ASSETS.fetch(new Request(new URL(path,url.origin),{method}));
       }
       if(method!=='POST'||!path.startsWith('/api/'))return error('method',405);
-      if(!['/api/google/start','/api/google','/api/email/register','/api/email/login','/api/email/resend','/api/email/reset','/api/contact','/api/event','/api/plan','/api/profile','/api/logout'].includes(path))return error('not_found',404);
+      if(!['/api/google/start','/api/google','/api/email/session','/api/email/register','/api/email/login','/api/email/resend','/api/email/reset','/api/contact','/api/event','/api/plan','/api/profile','/api/logout'].includes(path))return error('not_found',404);
       if(request.headers.get('Origin')!==url.origin||request.headers.get('Sec-Fetch-Site')==='cross-site'||
          request.headers.get('X-TiedChain')!=='1'||request.headers.get('Content-Type')?.split(';')[0]!=='application/json')
         return error('invalid_origin',403);
@@ -210,35 +213,19 @@ export function createHandler({verifyGoogle,emailAuth}){
         return result({ok:true});
       }
       if(path.startsWith('/api/email/')){
-        if(!emailEnabled)return error('not_found',404);
-        const action=path.split('/').pop();
-        const keys=Object.keys(body).sort().join(',');
-        const email=emailOf(body.email);
-        if(!email||keys!==(action==='reset'?'email':'email,password'))return error('invalid');
-        if(!allowed(email))return error('invite',403);
-        if(action!=='reset'&&(typeof body.password!=='string'||body.password.length>128||
-           (action==='register'?body.password.length<6:body.password.length<1)))return error('password');
-        // Limit attempts before contacting the identity provider. No password or token is persisted.
-        const mailAction=action==='reset'||action==='resend'||action==='register';
-        if(!await limit('email-ip',client,35,900)||!await limit(mailAction?'email-send':'email-login',email,mailAction?5:12,900))
-          return error('rate',429);
+        // Old cached pages must reload; passwords are no longer processed by the Worker.
+        if(path!=='/api/email/session')return error('email_reload',409);
+        if(!emailEnabled)return error('not_configured',503);
+        if(Object.keys(body).join(',')!=='idToken'||typeof body.idToken!=='string'||body.idToken.length>10000||!body.idToken)return error('invalid');
+        if(!await limit('firebase-session-ip',client,35,900))return error('rate',429);
         try{
-          const identity=await emailAuth(action,{email,password:body.password,key:firebaseKey,project:firebaseProject,origin:env.APP_ORIGIN});
-          if(action==='login')return federated('firebase',identity.subject,identity.email);
-          return result({sent:identity.sent===true});
+          const identity=await verifyFirebase(body.idToken,firebaseProject);
+          if(!await limit('firebase-session-user',identity.subject,12,900))return error('rate',429);
+          return federated('firebase',identity.subject,identity.email,identity.expires);
         }catch(e){
           if(e.code==='EMAIL_NOT_VERIFIED')return error('email_unverified',403);
-          if(e.code==='EMAIL_EXISTS')return error('email_exists',409);
-          if(e.code==='WEAK_PASSWORD'||e.code==='PASSWORD_DOES_NOT_MEET_REQUIREMENTS')return error('password');
-          if(e.code==='TOO_MANY_ATTEMPTS_TRY_LATER'||e.code==='QUOTA_EXCEEDED')return error('rate',429);
-          if(['INVALID_LOGIN_CREDENTIALS','INVALID_PASSWORD','EMAIL_NOT_FOUND','USER_DISABLED','INVALID_EMAIL'].includes(e.code))return error('credentials',401);
-          if(['API_KEY_INVALID','INVALID_API_KEY','CONSUMER_INVALID'].includes(e.code))return error('email_setup_key',503);
-          if(['API_KEY_SERVICE_BLOCKED','API_KEY_HTTP_REFERRER_BLOCKED','API_KEY_IP_ADDRESS_BLOCKED','PROVIDER_FORBIDDEN'].includes(e.code))return error('email_setup_restricted',503);
-          if(['SERVICE_DISABLED','CONFIGURATION_NOT_FOUND','PROJECT_NOT_FOUND','OPERATION_NOT_ALLOWED','ADMIN_ONLY_OPERATION','MISSING_RECAPTCHA_TOKEN','INVALID_RECAPTCHA_TOKEN','RECAPTCHA_NOT_ENABLED'].includes(e.code))return error('email_setup_provider',503);
-          if(['INVALID_CONTINUE_URI','UNAUTHORIZED_DOMAIN'].includes(e.code))return error('email_setup_link',503);
-          if(e.code==='PROVIDER_NETWORK')return error('email_provider_network',503);
-          if(e.code==='PROVIDER_RESPONSE'||e.code==='UNAVAILABLE')return error('email_provider_response',503);
-          return error('email_unavailable',503);
+          if(e.code==='CERTIFICATE_UNAVAILABLE')return error('email_certificate_unavailable',503);
+          return error('credentials',401);
         }
       }
       if(!await limit('client',client,55,600))return error('rate',429);
@@ -260,7 +247,7 @@ export function createHandler({verifyGoogle,emailAuth}){
       }
       return error('not_found',404);
     }
-    try{return secure(await route(),googleId)}
-    catch{return secure(error('unavailable',503),googleId)}
+    try{return secure(await route(),googleId,emailEnabled)}
+    catch{return secure(error('unavailable',503),googleId,emailEnabled)}
   }
 }

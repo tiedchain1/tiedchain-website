@@ -28,6 +28,8 @@
     "EMAIL_FROM": "contact@notify.tiedchain.com",
     "GOOGLE_CLIENT_ID": "1013385863369-i335k081da6so9uo100g3sqlb1jaqfan.apps.googleusercontent.com",
     "AUTH_METHOD": "google",
+    "FIREBASE_WEB_PROJECT_ID": "tiedchain-4dc2b",
+    "FIREBASE_WEB_KEY_SHA256": "74e20e51b9a190f8d8ed77b85886cbd53a0a56a106d5847c7f1259d624b10811",
     "PREVIEW_METRICS": "enabled",
     "METRICS_OWNER": "tiedchain1@gmail.com"
   },

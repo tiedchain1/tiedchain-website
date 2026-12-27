@@ -1,13 +1,14 @@
 import {useState,type FormEvent} from 'react';
 import {Mail,LockKeyhole,Eye,EyeOff} from 'lucide-react';
-import {api,ApiError} from './api';
+import {ApiError} from './api';
+import {firebaseAccess} from './firebase';
 
 type Mode='login'|'register'|'reset';
 export function accessMode():Mode{
  const requested=new URLSearchParams(location.search).get('access');
  return requested==='register'||requested==='reset'?requested:'login';
 }
-export function EmailAccess(){
+export function EmailAccess({webKey}:{webKey:string}){
  const [mode,setMode]=useState<Mode>(accessMode),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[confirm,setConfirm]=useState(''),[show,setShow]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[resend,setResend]=useState(false);
  const change=(next:Mode)=>{setMode(next);setPassword('');setConfirm('');setShow(false);setError('');setNotice('');setResend(false)};
  async function submit(action:Mode|'resend'){
@@ -16,7 +17,7 @@ export function EmailAccess(){
    if(action==='register'&&password!==confirm){setError('Passwords do not match.');return}
    setBusy(true);
    try{
-     const response=await api('email/'+action,action==='reset'?{email}:{email,password});
+     const response=await firebaseAccess(action,email,password,webKey);
      if(action==='login'){location.replace('/');return}
      if(response.sent!==true)throw Error('The request could not be completed. Try again.');
      if(action==='reset'){
@@ -26,6 +27,7 @@ export function EmailAccess(){
      }
    }catch(err){
      if(err instanceof ApiError&&err.code==='email_unverified')setResend(true);
+     if(err instanceof ApiError&&err.code==='verification_pending'){change('login');history.replaceState(null,'','/');}
      setError((err as Error).message);
    }finally{setBusy(false)}
  }

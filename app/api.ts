@@ -1,6 +1,6 @@
 export type Role="student"|"merchant";
 export type Visitor={email:string,uid:string,role:Role|null,expires:number,provider:string|null,plan?:import("../lib/catalog.mjs").Plan|null,owner?:boolean,metrics?:boolean,contactMode?:"preview"|"draft"|"send"};
-export type Setup={local:boolean,visitor:Visitor|null,googleId:string|null,emailEnabled:boolean,appleEnabled:boolean,mail:boolean};
+export type Setup={local:boolean,visitor:Visitor|null,googleId:string|null,emailEnabled:boolean,firebaseWebKey?:string|null,appleEnabled:boolean,mail:boolean};
 const messages:Record<string,string>={
   unavailable:"TiedChain is temporarily unavailable. Please try again.",
   not_configured:"Account access is not configured for this address.",
@@ -20,6 +20,8 @@ const messages:Record<string,string>={
   email_setup_provider:"Email access is not available in the identity service configuration. Contact support. (E03)",
   email_setup_link:"The email verification link is not configured correctly. Contact support. (E07)",
   email_provider_network:"The identity service could not be reached. Try again later. (E04)",
+  email_reload:"This page was updated. Refresh and try again.",
+  email_certificate_unavailable:"Your identity could not be verified right now. Try again later. (E08)",
   email_provider_response:"The identity service returned an unexpected response. Contact support. (E05)",
   password:"Use 6 to 128 characters for your password.",
   invalid_role:"Choose Merchant or Student to continue.",
@@ -33,12 +35,13 @@ const messages:Record<string,string>={
   original:"Use your original sign-in method for this account."
 };
 export class ApiError extends Error {constructor(public code:string,message:string){super(message)}}
+export function apiError(code:string){return new ApiError(code,messages[code]||messages.unavailable)}
 export async function api(path:string,data?:unknown){
   const res=await fetch('/api/'+path,data===undefined?{cache:'no-store'}:{
     method:'POST',headers:{'Content-Type':'application/json','X-TiedChain':'1'},body:JSON.stringify(data),cache:'no-store'
   }).catch(()=>{throw Error('Connection interrupted. Please try again.')});
   const body=await res.json().catch(()=>({error:"unavailable"}));
-  if(!res.ok||body.error)throw new ApiError(body.error,messages[body.error]||messages.unavailable);
+  if(!res.ok||body.error)throw apiError(body.error);
   return body;
 }
 export async function logout(){
