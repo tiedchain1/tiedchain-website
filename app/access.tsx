@@ -28,6 +28,6 @@ export function Frame({visitor,path,children,preview}:{visitor:Visitor;path:stri
       </div></details>
     </div></header>{children}
     <footer className="tc-shell end"><span>© TiedChain</span>
-      {visitor.owner&&<a href="/usage">{preview?'Preview activity':'Site activity'}</a>}<a href="/ai-solutions">AI services</a><a href="/about">About the founder</a>{!preview&&<a href="/privacy">Privacy</a>}<a href="mailto:tiedchain1@gmail.com">Feedback &amp; support</a></footer>
+      {visitor.owner&&<a href="/usage">{preview?'Preview activity':'Site activity'}</a>}<a href="/ai-solutions">AI services</a><a href="/about">About the founder</a>{!preview&&<><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a></>}<a href="mailto:tiedchain1@gmail.com">Feedback &amp; support</a></footer>
   </>
 }

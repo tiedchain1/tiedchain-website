@@ -36,6 +36,10 @@ for(const role of ['merchant','student']){
    const protectedFiles=['/workspace.js','/workspace.css','/sample/invoice.pdf','/sample/terms.pdf','/sample/prices.pdf','/assets/data.mjs','/pdfjs/pdf.min.mjs'];
    assert.equal(await (await get('/invoice-check')).text(),'/index.html');
    assert.equal(await (await get('/privacy')).text(),'/privacy.html');
+   assert.equal(await (await get('/privacy/')).text(),'/privacy.html');
+   assert.equal(await (await get('/terms')).text(),'/terms.html');
+   assert.equal(await (await get('/terms/')).text(),'/terms.html');
+   for(const path of ['/privacy','/terms'])assert.equal((await handle(new Request(origin+path,{method:'HEAD'}),env)).status,200);
    assert.equal((await post('google/start',{},'https://example.test')).status,403);
    for(const p of ['preview','begin','login','apple/start'])assert.equal((await post(p,{})).status,404);
    for(const p of protectedFiles)assert.equal((await get(p)).status,401);

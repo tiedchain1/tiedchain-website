@@ -10,6 +10,7 @@ await mkdir('dist/assets',{recursive:true});
 await mkdir('dist/pdfjs',{recursive:true});
 await cp('public/sample','dist/sample',{recursive:true});
 await copyFile('public/privacy.html','dist/privacy.html');
+await copyFile('public/terms.html','dist/terms.html');
 await copyFile('app/index.html','dist/index.html');
 await copyFile('assets/xlsx.full.min.js','dist/assets/xlsx.full.min.js');
 for(const f of ['file-tools.mjs','data.mjs','tiedchain-logo.jpg','passage.webp','distribution.webp','distribution-sm.webp','dm-sans-400Regular.woff','dm-sans-700Bold.woff','dm-sans-license.txt','icons.svg','mark.svg','sheetjs-license.txt','lucide-license.txt']){

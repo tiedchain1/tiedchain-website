@@ -129,6 +129,7 @@ export function createHandler({verifyGoogle,verifyFirebase,firebaseVerificationR
       if(url.protocol!=='https:'||env.APP_ORIGIN!==url.origin)return error('not_configured',503);
       if(method==='GET'||method==='HEAD'){
         if(path==='/privacy'||path==='/privacy/')return env.ASSETS.fetch(new Request(new URL('/privacy.html',url.origin),{method}));
+        if(path==='/terms'||path==='/terms/')return env.ASSETS.fetch(new Request(new URL('/terms.html',url.origin),{method}));
         // Public HTML contains only the sign-in bundle. Each workspace file is gated below.
         if(routes.has(path)||routes.has(path.replace(/\/$/,''))||path==='/index.html'||publicFiles.has(path)){
           const source=new URL(publicFiles.has(path)?path:'/index.html',url.origin);

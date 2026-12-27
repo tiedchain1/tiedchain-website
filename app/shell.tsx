@@ -17,7 +17,7 @@ export function Shell({children,local}:{children:ReactNode;local?:boolean}){
   <div className="port"><div className="port-top"><Brand/></div><div className="port-caption"><p>Supply chain tools</p><h2>Every detail<br/>counts.</h2></div></div>
   <div className="entry-main">
     <section className="enrol">{children}</section>
-    <div className="entry-foot"><span>© TiedChain</span><a href="/privacy">Privacy</a><a href="mailto:tiedchain1@gmail.com">Contact support</a></div>
+    <div className="entry-foot"><span>© TiedChain</span><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="mailto:tiedchain1@gmail.com">Contact support</a></div>
   </div>
  </main>
 }
