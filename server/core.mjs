@@ -217,7 +217,7 @@ export function createHandler({verifyGoogle,emailAuth}){
         if(!email||keys!==(action==='reset'?'email':'email,password'))return error('invalid');
         if(!allowed(email))return error('invite',403);
         if(action!=='reset'&&(typeof body.password!=='string'||body.password.length>128||
-           (action==='register'?body.password.length<15:body.password.length<1)))return error('password');
+           (action==='register'?body.password.length<6:body.password.length<1)))return error('password');
         // Limit attempts before contacting the identity provider. No password or token is persisted.
         const mailAction=action==='reset'||action==='resend'||action==='register';
         if(!await limit('email-ip',client,35,900)||!await limit(mailAction?'email-send':'email-login',email,mailAction?5:12,900))

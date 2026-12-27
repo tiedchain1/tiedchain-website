@@ -16,7 +16,7 @@ test('Verified email sign-up, login, reset, role and contact without Google',asy
   emailAuth:async (action,{email,password,key})=>{
    assert.equal(key,fakeKey);assert.equal(email,'buyer@example.com');authCalls.push(action);
    if(action==='login'){
-    assert.equal(password,'sample long password');
+    assert.equal(password,'483920');
     if(!verified)throw new FirebaseError('EMAIL_NOT_VERIFIED');
     return {subject:'email-buyer',email};
    }
@@ -31,7 +31,7 @@ test('Verified email sign-up, login, reset, role and contact without Google',asy
   return response;
  };
  assert.equal((await (await get('/api/start')).json()).emailEnabled,true);
- const user={email:'buyer@example.com',password:'sample long password'};
+ const user={email:'buyer@example.com',password:'483920'};
  assert.equal((await post('email/register',{...user,password:'short'})).status,400);
  assert.equal((await post('email/register',user,'https://unrelated.example')).status,403);
  assert.deepEqual(await (await post('email/register',user)).json(),{sent:true});
@@ -73,7 +73,7 @@ test('Identity service verifies project, provider and address ownership',async()
   if(method==='sendOobCode'){assert.equal(data.continueUrl,origin);return {}}
   throw Error('unexpected');
  });
- const args={email:'buyer@example.com',password:'sample long password',key:fakeKey,project,origin};
+ const args={email:'buyer@example.com',password:'483920',key:fakeKey,project,origin};
  await assert.rejects(emailAuth('login',args),{code:'EMAIL_NOT_VERIFIED'});
  verified=true;
  assert.deepEqual(await emailAuth('login',args),{subject:'1234',email:args.email});

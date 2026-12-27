@@ -15,7 +15,7 @@ const messages:Record<string,string>={
   email_unverified:"Verify your email address before signing in.",
   email_exists:"Try signing in or resetting your password for this email.",
   email_unavailable:"Email access is temporarily unavailable. Try again or contact support.",
-  password:"Use 15 to 128 characters for your password.",
+  password:"Use 6 to 128 characters for your password.",
   invalid_role:"Choose Merchant or Student to continue.",
   code:"This code is incorrect or has expired. Check the code or request a new one.",
   no_mail:"Email delivery is unavailable. Try again later or contact support.",
