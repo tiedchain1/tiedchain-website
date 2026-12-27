@@ -4,7 +4,7 @@ import {randomBytes,createHash} from 'node:crypto';
 import {Buffer} from 'node:buffer';
 const publicFiles=new Set(['/login.js','/login.css','/assets/passage.webp','/assets/tiedchain-logo.jpg',
   '/assets/dm-sans-400Regular.woff','/assets/dm-sans-700Bold.woff','/assets/dm-sans-license.txt']);
-const routes=new Set(['/','/account','/invoice-check','/forecasting-demo','/stock-recovery','/ai-solutions','/about','/supplier-comparison','/quotation','/plans','/usage']);
+const routes=new Set(['/','/account','/invoice-check','/forecasting-demo','/stock-recovery','/ai-solutions','/about','/supplier-comparison','/quotation','/tutorials','/plans','/usage']);
 const token=()=>randomBytes(32).toString('hex');
 const hash=s=>createHash('sha256').update(s).digest('hex');
 const result=(data,status=200,headers={})=>Response.json(data,{status,headers});
@@ -155,6 +155,11 @@ export function createHandler({verifyGoogle,verifyFirebase,firebaseVerificationR
           return result({counts:results});
         }
         if(!/^\/(?:workspace\.(?:js|css)|(?:assets|sample|pdfjs)\/[a-zA-Z0-9_./-]+)$/.test(path) || path.includes('..'))return error('not_found',404);
+        if(path==='/assets/tutorials/demand-forecast.mp4'){
+          const headers=new Headers();
+          for(const name of ['Range','If-Range'])if(request.headers.has(name))headers.set(name,request.headers.get(name));
+          return env.ASSETS.fetch(new Request(new URL(path,url.origin),{method,headers}));
+        }
         return env.ASSETS.fetch(new Request(new URL(path,url.origin),{method}));
       }
       if(method!=='POST'||!path.startsWith('/api/'))return error('method',405);

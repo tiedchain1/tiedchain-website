@@ -9,6 +9,7 @@ await rm('dist',{recursive:true,force:true});
 await mkdir('dist/assets',{recursive:true});
 await mkdir('dist/pdfjs',{recursive:true});
 await cp('public/sample','dist/sample',{recursive:true});
+await cp('public/assets/tutorials','dist/assets/tutorials',{recursive:true});
 await copyFile('public/privacy.html','dist/privacy.html');
 await copyFile('public/terms.html','dist/terms.html');
 await copyFile('app/index.html','dist/index.html');

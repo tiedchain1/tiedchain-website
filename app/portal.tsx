@@ -8,6 +8,7 @@ import {event} from "./metrics";
 import home from "../lib/pages/home.html";
 import forecast from "../lib/pages/forecasting-demo.html";
 import stock from "../lib/pages/stock-recovery.html";
+import tutorials from "../lib/pages/tutorials.html";
 import services from "../lib/pages/ai-solutions.html";
 import about from "../lib/pages/about.html";
 import {connectApp} from "../public/assets/app.mjs";
@@ -19,6 +20,7 @@ const routes:Record<string,[string,string,string?]>={
   "/":["home","Home",home],
   "/forecasting-demo":["forecast","Demand forecast",forecast],
   "/stock-recovery":["stock","Stock recovery",stock],
+  "/tutorials":["tutorials","Video tutorials",tutorials],
   "/ai-solutions":["services","AI services",services],
   "/about":["about","About the founder",about],
   "/invoice-check":["invoice","Invoice check"],
@@ -41,7 +43,7 @@ function Page({tool,source,query,anchor,portable,visitor}:{tool:string;source:st
      mode:visitor.contactMode,email:visitor.email,
      send:fields=>api('contact',{uid:visitor.uid,...fields})
    });
-   else if(tool!=='about')connectApp(root,tool,params,anchor,event);
+   else if(tool!=='about'&&tool!=='tutorials')connectApp(root,tool,params,anchor,event);
    if(anchor)move(anchor);
  },[tool,query,anchor,portable,visitor]);
  return <div ref={page} data-tool={tool} dangerouslySetInnerHTML={{__html:html}}/>;
