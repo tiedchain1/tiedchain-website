@@ -1,6 +1,6 @@
 export type Role="student"|"merchant";
 export type Visitor={email:string,uid:string,role:Role|null,expires:number,provider:string|null,plan?:import("../lib/catalog.mjs").Plan|null,owner?:boolean,metrics?:boolean,contactMode?:"preview"|"draft"|"send"};
-export type Setup={local:boolean,visitor:Visitor|null,googleId:string|null,appleEnabled:boolean,mail:boolean};
+export type Setup={local:boolean,visitor:Visitor|null,googleId:string|null,emailEnabled:boolean,appleEnabled:boolean,mail:boolean};
 const messages:Record<string,string>={
   unavailable:"TiedChain is temporarily unavailable. Please try again.",
   not_configured:"Account access is not configured for this address.",
@@ -12,6 +12,9 @@ const messages:Record<string,string>={
   invite:"Access is currently limited to invited accounts.",
   rate:"Too many attempts. Please wait 15 minutes and try again.",
   credentials:"Check your email and password and try again.",
+  email_unverified:"Verify your email address before signing in.",
+  email_exists:"Try signing in or resetting your password for this email.",
+  email_unavailable:"Email access is temporarily unavailable. Try again or contact support.",
   password:"Use 15 to 128 characters for your password.",
   invalid_role:"Choose Merchant or Student to continue.",
   code:"This code is incorrect or has expired. Check the code or request a new one.",
@@ -23,12 +26,13 @@ const messages:Record<string,string>={
   google:"Google sign-in could not be verified. Use a Gmail or Google Workspace account.",
   original:"Use your original sign-in method for this account."
 };
+export class ApiError extends Error {constructor(public code:string,message:string){super(message)}}
 export async function api(path:string,data?:unknown){
   const res=await fetch('/api/'+path,data===undefined?{cache:'no-store'}:{
     method:'POST',headers:{'Content-Type':'application/json','X-TiedChain':'1'},body:JSON.stringify(data),cache:'no-store'
   }).catch(()=>{throw Error('Connection interrupted. Please try again.')});
   const body=await res.json().catch(()=>({error:"unavailable"}));
-  if(!res.ok||body.error)throw Error(messages[body.error]||messages.unavailable);
+  if(!res.ok||body.error)throw new ApiError(body.error,messages[body.error]||messages.unavailable);
   return body;
 }
 export async function logout(){

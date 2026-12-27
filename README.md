@@ -29,3 +29,7 @@ After deployment, check the sign-in button on the primary domain and the www red
 - [Google Identity Services setup](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid)
 - [Google Auth Platform branding and audience](https://developers.google.com/workspace/guides/configure-oauth-consent)
 - [Cloudflare Email Service](https://developers.cloudflare.com/email-service/)
+
+## Optional email/password access
+
+Keep the existing Google login. Enable Firebase Authentication Email/Password in the same Google Cloud project on the free Spark plan. Register a Web app, then set the public Firebase Web API key and exact Firebase project ID in `FIREBASE_API_KEY` and `FIREBASE_PROJECT_ID` in the Worker environment. Do not send Firebase service-account credentials or private keys. Authorize tiedchain.com, customize the verification and password-reset templates, and configure a minimum password length of 15. The Worker calls Firebase directly over HTTPS. Users must verify their address before a TiedChain account is created. Passwords and Firebase tokens are not stored by TiedChain. The feature remains hidden until both environment values are configured. Existing Google accounts keep their existing sign-in method; accounts are not automatically merged. Test registration, verification, returning sign-in, password reset and sign-out using a non-Google email before enabling for visitors.

@@ -69,3 +69,5 @@
 #choose .provider-mail+.tc-auth{margin-top:20px}
 @media(min-width:731px) and (max-height:840px){.providers{margin-top:20px;gap:9px}.provider-btn{height:45px}.divider{margin:16px 0}.tc-field+.tc-field{margin-top:15px}.entry .wide{margin-top:20px}.entry .switch{margin-top:16px}.preview-tip{margin-top:17px;padding-top:13px}}
 @media(max-width:730px){.providers{margin-top:19px;gap:10px}.provider-btn{height:47px}.tc-auth .tc-input{min-height:48px}.tc-auth .tc-input input{height:46px}.divider{margin:17px 0}.preview-label{font-size:.78rem}.entry .enrol h1{font-size:clamp(1.7rem,7.8vw,2rem)}.entry .switch{margin-top:16px}.tc-field+.tc-field{margin-top:15px}}
+
+.email-access .resend{margin-top:14px;display:block}.email-access .switch{margin-bottom:0}.email-access .wide{margin-top:20px}.email-access input:disabled{opacity:.7}

@@ -4,6 +4,7 @@ import {ShieldCheck,UserRound} from "lucide-react";
 import {Shell,Roles} from "./shell";
 
 import {GoogleButton} from "./google";
+import {EmailAccess} from "./email";
 import {api,logout,watchSession,type Setup,type Visitor} from "./api";
 import "./globals.css";
 import "./login.css";
@@ -12,12 +13,13 @@ function Notice({msg}:{msg:string}){return msg?<p role="alert" className="notice
 function MemberEntry({config}:{config:Setup}){
  return <>
    <h1>Welcome to TiedChain</h1>
-   <p>Use your Google account to sign up or sign in.</p>
+   <p>{config.emailEnabled?"Sign in or create your account to get started.":"Use your Google account to sign up or sign in."}</p>
    {config.googleId?<div className="providers"><GoogleButton clientId={config.googleId}/></div>:
     <Notice msg="Sign-in is temporarily unavailable. Please contact support."/>}
+   {config.emailEnabled&&<EmailAccess/>}
    <div className="member-info">
      <p>New here? Choose Merchant or Student after you sign in. All five tools are free to try. No card required.</p>
-     <p>Use a Gmail or Google Workspace account. We save your email, Google account ID, role and trial plan. Files you analyse stay in your browser.</p>
+     <p>{config.emailEnabled?"Use Google or any valid email address. We save your verified email, account ID, role and trial plan. Files you analyse stay in your browser.":"Use a Gmail or Google Workspace account. We save your email, Google account ID, role and trial plan. Files you analyse stay in your browser."}</p>
 
    </div>
  </>
@@ -37,7 +39,7 @@ function Account({visitor}:{visitor:Visitor}){
  return <>
    <h1>{updating?"Your account":"Choose your role"}</h1>
    <p>{updating?'Manage how you use TiedChain.':'Choose the option that best describes you.'}</p>
-   <p className="provider-chosen">Signed in with Google</p>
+   <p className="provider-chosen">{visitor.provider==='google'?'Signed in with Google':'Signed in with email'}</p>
    <div className="signed"><UserRound aria-hidden="true" size={18}/><span>{visitor.email}</span><button className="text-link" onClick={()=>void logout()}>Sign out</button></div>
    <form onSubmit={e=>void save(e)}>
      <Roles initial={visitor.role}/>
