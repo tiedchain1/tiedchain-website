@@ -3,8 +3,12 @@ import {Mail,LockKeyhole,Eye,EyeOff} from 'lucide-react';
 import {api,ApiError} from './api';
 
 type Mode='login'|'register'|'reset';
+export function accessMode():Mode{
+ const requested=new URLSearchParams(location.search).get('access');
+ return requested==='register'||requested==='reset'?requested:'login';
+}
 export function EmailAccess(){
- const [mode,setMode]=useState<Mode>('login'),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[confirm,setConfirm]=useState(''),[show,setShow]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[resend,setResend]=useState(false);
+ const [mode,setMode]=useState<Mode>(accessMode),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[confirm,setConfirm]=useState(''),[show,setShow]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[resend,setResend]=useState(false);
  const change=(next:Mode)=>{setMode(next);setPassword('');setConfirm('');setShow(false);setError('');setNotice('');setResend(false)};
  async function submit(action:Mode|'resend'){
    if(busy)return;
@@ -16,9 +20,9 @@ export function EmailAccess(){
      if(action==='login'){location.replace('/');return}
      if(response.sent!==true)throw Error('The request could not be completed. Try again.');
      if(action==='reset'){
-       change('login');setNotice('If an eligible account exists, check your inbox for password reset instructions.');
+       change('login');history.replaceState(null,'','/');setNotice('If an eligible account exists, check your inbox for password reset instructions.');
      }else{
-       change('login');setNotice('Check your inbox and spam folder for a verification link. After verifying your email, sign in here.');
+       change('login');history.replaceState(null,'','/');setNotice('Check your inbox and spam folder for a verification link. After verifying your email, sign in here.');
      }
    }catch(err){
      if(err instanceof ApiError&&err.code==='email_unverified')setResend(true);
@@ -34,7 +38,7 @@ export function EmailAccess(){
         <div className="tc-input"><Mail aria-hidden="true" size={18}/><input id="email-access" type="email" autoComplete="email" required maxLength={254} placeholder="you@example.com" value={email} onChange={e=>{setEmail(e.target.value);setResend(false)}} disabled={busy}/></div>
       </div>
       {mode!=='reset'&&<div className="tc-field">
-        <div className="label-line"><label htmlFor="password-access">Password</label>{mode==='login'&&<button type="button" className="text-link" disabled={busy} onClick={()=>change('reset')}>Forgot password?</button>}</div>
+        <div className="label-line"><label htmlFor="password-access">Password</label>{mode==='login'&&<a className="text-link" href="/?access=reset">Forgot password?</a>}</div>
         <div className="tc-input"><LockKeyhole aria-hidden="true" size={18}/><input id="password-access" type={show?'text':'password'} autoComplete={mode==='register'?'new-password':'current-password'} required maxLength={128} minLength={mode==='register'?6:1} value={password} onChange={e=>{setPassword(e.target.value);setResend(false)}} placeholder={mode==='register'?'Create a password':'Enter your password'} disabled={busy}/><button type="button" className="reveal" aria-label={show?'Hide password':'Show password'} onClick={()=>setShow(!show)}>{show?<EyeOff size={19}/>:<Eye size={19}/>}</button></div>
         {mode==='register'&&<small>Use at least 6 characters. A longer, unique password is recommended.</small>}
       </div>}
@@ -43,7 +47,7 @@ export function EmailAccess(){
       {error&&<p className="notice warn" role="alert">{error}</p>}
       {resend&&mode==='login'&&<button className="text-link resend" type="button" disabled={busy||!email||!password} onClick={()=>void submit('resend')}>Resend verification email</button>}
       <button className="tc-btn main-btn wide" type="submit" disabled={busy}>{busy?'Please wait…':mode==='register'?'Create account':mode==='reset'?'Send reset link':'Sign in'}</button>
-      {mode==='login'?<p className="switch">New to TiedChain? <button type="button" className="text-link" disabled={busy} onClick={()=>change('register')}>Create an account</button></p>:<p className="switch"><button type="button" className="text-link" disabled={busy} onClick={()=>change('login')}>Back to sign in</button></p>}
+      {mode==='login'?<p className="switch">New to TiedChain? <a className="text-link" href="/?access=register">Create an account</a></p>:<p className="switch"><a className="text-link" href="/">Back to sign in</a></p>}
    </form>
  </>
 }
