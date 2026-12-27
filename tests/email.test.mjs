@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {database} from './support.mjs';
 import {readFileSync} from 'node:fs';
 import {createHandler} from '../server/core.mjs';
-import {createEmailAuth,FirebaseError} from '../server/firebase.mjs';
+import {createEmailAuth,createFirebaseRequest,FirebaseError} from '../server/firebase.mjs';
 
 const config=JSON.parse(readFileSync('wrangler.jsonc','utf8')),origin=config.vars.APP_ORIGIN;
 const fakeKey='sample-public-firebase-web-key',project='tiedchain';
@@ -86,4 +86,22 @@ test('Identity service verifies project, provider and address ownership',async()
  await assert.rejects(emailAuth('login',args),{code:'UNAVAILABLE'});
  projectId=project;provider='google.com';
  await assert.rejects(emailAuth('login',args),{code:'UNAVAILABLE'});
+});
+
+// No real identity requests are made: exercise known responses and failure modes with a fake transport.
+test('Distinguishes safe identity service failure codes without exposing raw messages',async()=>{
+ const args=['signInWithPassword',{email:'check@example.invalid',password:'fake-password'},fakeKey];
+ for(const [status,body,expected] of [
+  [400,{error:{message:'INVALID_LOGIN_CREDENTIALS'}},'INVALID_LOGIN_CREDENTIALS'],
+  [400,{error:{message:'API key not valid. Please pass a valid API key.'}},'API_KEY_INVALID'],
+  [403,{error:{message:'blocked',details:[{reason:'API_KEY_SERVICE_BLOCKED'}]}},'API_KEY_SERVICE_BLOCKED'],
+  [403,{error:{message:'secret details not for browser'}},'PROVIDER_FORBIDDEN'],
+  [400,{error:{message:'OPERATION_NOT_ALLOWED'}},'OPERATION_NOT_ALLOWED'],
+  [500,{error:{message:'unexpected private details'}},'PROVIDER_ERROR']
+ ]){
+  const call=createFirebaseRequest(async()=>Response.json(body,{status}));
+  await assert.rejects(call(...args),{code:expected});
+ }
+ await assert.rejects(createFirebaseRequest(async()=>{throw Error('network')})(...args),{code:'PROVIDER_NETWORK'});
+ await assert.rejects(createFirebaseRequest(async()=>new Response('<html>',{status:502}))(...args),{code:'PROVIDER_RESPONSE'});
 });

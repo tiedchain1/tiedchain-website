@@ -232,6 +232,12 @@ export function createHandler({verifyGoogle,emailAuth}){
           if(e.code==='WEAK_PASSWORD'||e.code==='PASSWORD_DOES_NOT_MEET_REQUIREMENTS')return error('password');
           if(e.code==='TOO_MANY_ATTEMPTS_TRY_LATER'||e.code==='QUOTA_EXCEEDED')return error('rate',429);
           if(['INVALID_LOGIN_CREDENTIALS','INVALID_PASSWORD','EMAIL_NOT_FOUND','USER_DISABLED','INVALID_EMAIL'].includes(e.code))return error('credentials',401);
+          if(['API_KEY_INVALID','INVALID_API_KEY','CONSUMER_INVALID'].includes(e.code))return error('email_setup_key',503);
+          if(['API_KEY_SERVICE_BLOCKED','API_KEY_HTTP_REFERRER_BLOCKED','API_KEY_IP_ADDRESS_BLOCKED','PROVIDER_FORBIDDEN'].includes(e.code))return error('email_setup_restricted',503);
+          if(['SERVICE_DISABLED','CONFIGURATION_NOT_FOUND','PROJECT_NOT_FOUND','OPERATION_NOT_ALLOWED','ADMIN_ONLY_OPERATION','MISSING_RECAPTCHA_TOKEN','INVALID_RECAPTCHA_TOKEN','RECAPTCHA_NOT_ENABLED'].includes(e.code))return error('email_setup_provider',503);
+          if(['INVALID_CONTINUE_URI','UNAUTHORIZED_DOMAIN'].includes(e.code))return error('email_setup_link',503);
+          if(e.code==='PROVIDER_NETWORK')return error('email_provider_network',503);
+          if(e.code==='PROVIDER_RESPONSE'||e.code==='UNAVAILABLE')return error('email_provider_response',503);
           return error('email_unavailable',503);
         }
       }

@@ -5,16 +5,46 @@ const permitted=new Set(['signUp','signInWithPassword','sendOobCode','lookup']);
 export class FirebaseError extends Error {
   constructor(code){super(code);this.code=code}
 }
-async function request(method,body,key){
-  if(!permitted.has(method))throw new FirebaseError('UNAVAILABLE');
-  const response=await fetch(endpoint+method+'?key='+encodeURIComponent(key),{
-    method:'POST',headers:{'Content-Type':'application/json','X-Firebase-Locale':'en'},
-    body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(12000)
-  }).catch(()=>{throw new FirebaseError('UNAVAILABLE')});
-  const data=await response.json().catch(()=>{throw new FirebaseError('UNAVAILABLE')});
-  if(!response.ok)throw new FirebaseError(String(data.error?.message||'UNAVAILABLE').split(' : ')[0]);
-  return data;
+// Keep only known error identifiers from the upstream API, never its raw response.
+const providerReasons=new Set([
+  'API_KEY_INVALID','API_KEY_SERVICE_BLOCKED','API_KEY_HTTP_REFERRER_BLOCKED','API_KEY_IP_ADDRESS_BLOCKED',
+  'SERVICE_DISABLED','CONSUMER_INVALID','CONFIGURATION_NOT_FOUND','PROJECT_NOT_FOUND','OPERATION_NOT_ALLOWED',
+  'ADMIN_ONLY_OPERATION','INVALID_API_KEY','INVALID_EMAIL','INVALID_PASSWORD','EMAIL_NOT_FOUND','USER_DISABLED',
+  'INVALID_LOGIN_CREDENTIALS','EMAIL_EXISTS','WEAK_PASSWORD','PASSWORD_DOES_NOT_MEET_REQUIREMENTS',
+  'TOO_MANY_ATTEMPTS_TRY_LATER','QUOTA_EXCEEDED','INVALID_CONTINUE_URI','UNAUTHORIZED_DOMAIN',
+  'MISSING_RECAPTCHA_TOKEN','INVALID_RECAPTCHA_TOKEN','RECAPTCHA_NOT_ENABLED'
+]);
+function providerError(data,status){
+  const detail=Array.isArray(data?.error?.details)?data.error.details.find(x=>providerReasons.has(x?.reason))?.reason:null;
+  if(detail)return detail;
+  const message=typeof data?.error?.message==='string'?data.error.message:'';
+  const code=message.match(/^([A-Z][A-Z0-9_]+)(?:\s*:|$)/)?.[1];
+  if(providerReasons.has(code))return code;
+  if(/API key not valid|invalid API key/i.test(message))return 'API_KEY_INVALID';
+  if(status===403)return 'PROVIDER_FORBIDDEN';
+  if(status===429)return 'TOO_MANY_ATTEMPTS_TRY_LATER';
+  return 'PROVIDER_ERROR';
 }
+export function createFirebaseRequest(fetcher=fetch){
+ return async function request(method,body,key){
+  if(!permitted.has(method))throw new FirebaseError('UNAVAILABLE');
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),12000);
+  try{
+   let response;
+   try{response=await fetcher(endpoint+method+'?key='+encodeURIComponent(key),{
+     method:'POST',headers:{'Content-Type':'application/json','X-Firebase-Locale':'en'},
+     body:JSON.stringify(body),redirect:'error',signal:controller.signal
+   })}catch{throw new FirebaseError('PROVIDER_NETWORK')}
+   let data;
+   try{data=await response.json()}catch{throw new FirebaseError(response.status===403?'PROVIDER_FORBIDDEN':'PROVIDER_RESPONSE')}
+   if(!response.ok)throw new FirebaseError(providerError(data,response.status));
+   if(!data||typeof data!=='object')throw new FirebaseError('PROVIDER_RESPONSE');
+   return data;
+  }finally{clearTimeout(timer)}
+ }
+}
+const request=createFirebaseRequest();
 // The server talks directly to Firebase over HTTPS. Client-supplied tokens are never accepted.
 export function createEmailAuth(call=request){
   const check=(data,project)=>{
