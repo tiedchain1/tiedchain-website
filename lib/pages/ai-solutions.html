@@ -1,0 +1,65 @@
+<main id="main">
+    <section class="service-hero">
+      <div class="wrap">
+        <p class="eyebrow">AI services</p>
+        <h1>Where does your team <em>lose time?</em></h1>
+        <p class="lead">Choose a service to see how it could work in a wholesale business.</p>
+      </div>
+    </section>
+    <section class="wrap use-cases" id="example" aria-label="AI service examples">
+      <div class="example-choices" role="group" aria-label="Choose a service">
+        <button type="button" aria-pressed="true" aria-controls="automation" data-key="automation"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Workflow"></use></svg>Business automation</button><button type="button" aria-pressed="false" aria-controls="assistants" data-key="assistants"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Bot"></use></svg>Custom AI assistants</button><button type="button" aria-pressed="false" aria-controls="training" data-key="training"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#GraduationCap"></use></svg>AI staff training</button>
+      </div>
+      <article id="automation" class="case" >
+        <div><h2>Turn separate stock reports into one buying list.</h2><p>Start with the files your team already exports. Agree on the rules for each branch, then automate the work of matching product codes and calculating stock cover.</p><a class="button primary consult" href="#request"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#MessageSquareText"></use></svg>Discuss this service</a></div>
+        <div class="example-flow"><h3>A weekly purchasing report</h3><ol><li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Check"></use></svg><div><strong>Collect the exports</strong><p>Combine sales, stock and incoming orders by product and branch.</p></div></li><li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Check"></use></svg><div><strong>Flag exceptions</strong><p>Highlight low stock, excess inventory and products with missing data.</p></div></li><li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Check"></use></svg><div><strong>Review the order</strong><p>Give the buyer a draft spreadsheet to check before ordering.</p></div></li></ol></div>
+      </article><article id="assistants" class="case" hidden>
+        <div><h2>Help staff find the right answer in your files.</h2><p>Build an assistant around a defined set of approved documents. It can show the source behind an answer and ask for help when information is missing.</p><a class="button primary consult" href="#request"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#MessageSquareText"></use></svg>Discuss this service</a></div>
+        <div class="example-flow"><h3>An assistant for the sales desk</h3><ol><li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Check"></use></svg><div><strong>Choose the sources</strong><p>Select current catalogues, product sheets and approved sales policies.</p></div></li><li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Check"></use></svg><div><strong>Test everyday questions</strong><p>Ask which products come in a specific pack size or how to handle a return.</p></div></li><li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Check"></use></svg><div><strong>Check the response</strong><p>Review the source and flag gaps before staff use the answer with a customer.</p></div></li></ol></div>
+      </article><article id="training" class="case" hidden>
+        <div><h2>Give your team a way to check AI’s work.</h2><p>Work through a familiar purchasing or sales task using sample data. Staff learn what to share, how to make a precise request and how to verify the result.</p><a class="button primary consult" href="#request"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#MessageSquareText"></use></svg>Discuss this service</a></div>
+        <div class="example-flow"><h3>A practical session for buyers</h3><ol><li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Check"></use></svg><div><strong>Choose a realistic task</strong><p>Compare a sample delivery note with an order sheet to find a quantity mismatch.</p></div></li><li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Check"></use></svg><div><strong>Draft a supplier email</strong><p>Ask AI to explain the discrepancy using only the facts in those documents.</p></div></li><li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Check"></use></svg><div><strong>Verify the details</strong><p>Check codes, quantities and wording, then save an approved template for the team.</p></div></li></ol></div>
+      </article>
+    </section>
+    <section id="request" class="inquiry">
+      <div class="wrap inquiry-grid">
+        <div class="inquiry-intro">
+          <p class="eyebrow">Get in touch</p>
+          <h2 id="request-title">Tell me what takes up your time.</h2>
+          <p>Describe one task or ask a question about a planning tool. A short example is enough. Please leave out confidential information.</p>
+          <div class="contact-person"><strong>Despoina Karasakalidou</strong><span>Founder at TiedChain</span><div class="channels"><a href="mailto:tiedchain1@gmail.com"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Mail"></use></svg>tiedchain1@gmail.com</a></div></div>
+        </div>
+        <div id="request-form" role="form" aria-labelledby="request-title" class="form-panel">
+          <div class="form-row">
+            <label>Company <span>(optional)</span><input id="company" type="text" autocomplete="organization" maxlength="80"></label>
+            <label>Your email<input id="email" type="email" autocomplete="email" maxlength="254" placeholder="you@company.com" required></label>
+          </div>
+          <label>What are you interested in?
+            <select id="interest"><option value="general">General enquiry</option>
+              <option value="automation">Business automation</option><option value="assistants">Custom AI assistants</option><option value="training">AI staff training</option>
+              <option value="forecast">Demand forecasting</option>
+              <option value="stock">Stock recovery</option>
+              <option value="feedback">Feedback and ideas</option>
+            </select>
+          </label>
+          <label>Your message<textarea id="message" rows="4" maxlength="700" placeholder="We combine reports from several branches every week…" required></textarea></label>
+          <p id="contact-error" role="alert" hidden></p>
+          <div class="prepare">
+            <button type="button" class="button primary" id="send-contact" aria-describedby="send-hint"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Mail"></use></svg><span id="send-label">Prepare draft</span></button>
+            <small id="send-hint">Send this draft from your email app.</small>
+          </div>
+          <section id="draft" hidden aria-labelledby="draft-title">
+            <div id="delivery-note" role="status">
+              <h3 id="draft-title" tabindex="-1" aria-describedby="delivery-detail"></h3>
+              <p id="delivery-detail"></p>
+            </div>
+            <div id="manual-email">
+              <pre id="draft-text"></pre>
+              <div class="actions"><a class="button outline" href="mailto:tiedchain1@gmail.com" id="mailto"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Mail"></use></svg>Open email app</a><button type="button" id="copy" class="button outline"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Copy"></use></svg>Copy draft</button></div>
+              <p id="copy-status" role="status"></p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>

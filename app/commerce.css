@@ -1,0 +1,151 @@
+.tc-portal .top{gap:16px}
+.tc-portal .top nav{gap:clamp(14px,1.9vw,29px)}
+.tc-portal .top nav a{justify-content:center}
+.tc-portal .role-tag{line-height:1.35;display:grid;gap:3px}
+.tc-portal .role-tag small{font-weight:400;color:#51698a;font-size:.81rem;white-space:nowrap}
+.tc-portal .acct{z-index:8}
+.tc-portal .acct summary{padding:9px 0}
+.tc-portal .account-pop{min-width:236px}
+.tc-portal .acct summary:hover{color:var(--blue)}
+.commercial-tools{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.trade-link{display:flex;flex-direction:column;padding:clamp(18px,2.1vw,30px);border:1px solid #d6e2f1;border-radius:16px;background:linear-gradient(105deg,#f6faff,#fcfdff)}
+.trade-link:last-child{background:linear-gradient(105deg,#f3fbfb,#fcfdff)}
+.commercial-heading{display:flex;gap:14px;align-items:center}
+.commercial-heading h2{font-size:clamp(1.3rem,1.72vw,1.52rem)}
+.trade-link p{color:var(--muted);max-width:49ch;margin:15px 0 23px}
+.trade-link:last-child .symbol{color:#067961;background:#ddf4ef}
+[data-tool=home] .trade-link .feature-actions{justify-content:flex-start;gap:18px}
+.tc-portal .tc-body{min-height:62vh}
+.commerce .heading p{max-width:68ch}
+.commerce .tc-panel{overflow-wrap:anywhere}
+.commerce .plain{padding:0;margin:0;border:0;min-width:0}
+.trade-fields{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr))}
+.trade-hint{margin:14px 0 0;color:var(--muted);line-height:1.58;font-size:.93rem;overflow-wrap:anywhere}
+.tr-grid{margin:18px 0 0}
+.tr-grid>.tc-flex{margin-top:7px}
+.tr-grid td:first-child input{min-width:107px}
+.tr-grid td:nth-child(2){width:34%}
+.tr-grid .editor td:nth-child(2) input{min-width:205px}
+.commerce .supplier-label,.commerce .picker,.commerce .agree{display:inline-flex;align-items:center;gap:12px}
+.commerce .supplier-label span{display:grid;place-items:center;width:35px;height:35px;background:#eaf2ff;color:#1152bf;border-radius:9px;flex-shrink:0;font-size:1rem}
+.commerce .supplier-label input,.commerce .agree input{margin:0}
+.commerce .picker{position:relative;cursor:pointer;overflow:hidden}
+.commerce .picker input{position:absolute;inset:0;cursor:pointer;opacity:0;margin:0;padding:0}
+.commerce .picker:focus-within{outline:2px solid #0871e1}
+.commerce .per-item{margin-top:18px;padding-block:18px}
+.commerce .per-item summary,.supplier-draft summary{font-weight:700;color:#194b98}
+.per-item .trade-fields,.quote-builder .trade-fields{margin-top:16px}
+.quote-builder .trade-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+.commerce .agree{font-weight:700;font-size:.95rem;cursor:pointer}
+.commerce .agree input{width:20px;height:20px;min-height:20px;flex-shrink:0;accent-color:var(--blue)}
+.commerce textarea,.supplier-draft textarea{resize:vertical;min-height:96px}
+.commerce .stats span{overflow-wrap:anywhere}
+.commerce .stats strong{font-size:clamp(1.3rem,2.15vw,1.86rem)}
+.commerce .findings table th{max-width:220px;white-space:normal;min-width:115px}
+.commerce .findings td small{margin-top:3px;font-size:.83rem}
+.commerce .findings td .flag{white-space:normal;max-width:220px}
+.commerce .plan-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:20px}
+.plan-list .plan{display:flex;flex-direction:column;padding:clamp(22px,2.55vw,34px);border-radius:18px}
+.plan-list .plan h2{font-size:1.55rem}
+.plan-list .plan p,.checkout p{color:var(--muted);margin:10px 0 0;line-height:1.5}
+.plan-list .plan p{min-height:3em}
+.plan-list .accent,.plan-list .selected{box-shadow:0 10px 24px #2054af0c;border:1.5px solid #73a4ed;background:linear-gradient(#f1f7ff,#fff 64%)}
+.plan-list .selected{border-color:#20997c;background:linear-gradient(#ebfaf6,#fff 65%)}
+.plan-list .amount{font-size:.92rem;color:var(--muted);padding:16px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+.plan-list .amount b{font-size:clamp(2rem,3vw,2.85rem);letter-spacing:-.06em;line-height:1.2;color:var(--navy)}
+.plan-list ul{padding:0;list-style:none;margin:23px 0 26px;display:grid;gap:12px}
+.plan-list li,.plan-note,.sim-state,.sim-state span,.usage h2{display:flex;gap:10px;align-items:center}
+.plan-list li,.plan-note{align-items:flex-start;font-size:.94rem}
+.plan-list li svg,.plan-note svg{flex-shrink:0;color:#08775f;margin-top:3px}
+.plan-list .tc-btn{width:100%;margin-top:auto;min-height:48px}
+.plan-note{color:var(--muted);margin:25px auto 0;max-width:78ch;justify-content:center}
+.sim-state{border-radius:10px;background:#e7f0ff;color:#154cb4;padding:12px 17px;justify-content:space-between;font-weight:700;flex-wrap:wrap;margin-bottom:22px}
+.checkout{max-width:600px;margin:0 auto}
+.eyeline{font-size:.78rem;color:#245ec9;margin-bottom:10px;letter-spacing:.13em;text-transform:uppercase;font-weight:700}
+.checkout dl,.usage dl{margin:17px 0}
+.checkout dl>div,.usage dl>div,.quote-paper dl>div{display:flex;gap:14px;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+.checkout dd,.usage dd,.quote-paper dd{font-weight:700;font-variant-numeric:tabular-nums}
+.checkout dl>div:last-child,.quote-paper dl>div:last-child{font-size:1.24rem;color:#144db7;font-weight:700}
+.checkout .btns{justify-content:space-between;padding-top:12px}
+.usage h2 svg{color:var(--blue)}
+.usage dl{margin-bottom:0}
+.usage dt{color:#455c79}
+.usage dd{color:#1156c6}
+.quote-paper{max-width:960px;margin:auto;padding:clamp(20px,4.5vw,62px)}
+.quote-paper header,.quote-to{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}
+.quote-paper header{padding-bottom:29px;border-bottom:3px solid #164ebc}
+.quote-paper header>div:last-child,.quote-to>div:last-child{text-align:right}
+.quote-paper header h2{font-size:clamp(1.7rem,2.2vw,2.2rem)}
+.quote-paper header b{font-size:.84rem;letter-spacing:.12em;color:#124fb9}
+.quote-paper h3,.quote-paper p{margin-top:6px}
+.quote-paper p,.quote-paper small{color:#485f7f}
+.quote-paper .quote-to{margin:28px 0}
+.quote-paper td:not(:first-child),.quote-paper th:not(:first-child){text-align:right}
+.quote-paper td:first-child{min-width:140px}
+.quote-paper dl{width:min(330px,100%);margin:21px 0 32px auto}
+.quote-paper .conditions p{white-space:pre-line}
+@media(min-width:981px) and (max-width:1200px){
+ .tc-portal .top nav a{font-size:.915rem}
+ .tc-portal .top nav{gap:16px}
+ .tc-portal .brand{width:76px}
+ .tc-portal .acct .avatar{display:none}
+}
+@media(min-width:981px) and (max-width:1100px){
+ .tc-portal .top .full-link{display:none}.tc-portal .top .short-link{display:inline}
+ .tc-portal .top nav{gap:23px}
+}
+@media(max-width:980px){
+ .tc-portal .top{gap:0}
+ .tc-portal .top nav{justify-content:space-between;gap:12px}
+ .tc-portal .top nav a{font-size:.88rem}
+ .tc-portal .top nav a[aria-current]:after{display:block}
+ .tc-portal .top .full-link{display:none}.tc-portal .top .short-link,.tc-portal .top nav a:last-child .short-link{display:inline}
+ .commerce .plan-list{gap:12px}
+ .plan-list .plan{padding:18px}
+ .plan-list .plan p{font-size:.91rem}
+ .plan-list .amount b{font-size:1.83rem}
+ .plan-list li{font-size:.9rem}
+}
+@media(max-width:760px){
+ .commerce .plan-list,.commercial-tools{grid-template-columns:1fr}
+ .quote-builder .trade-fields{grid-template-columns:1fr 1fr}
+ .plan-list .plan p{min-height:0}
+ .tc-portal .tc-head .brand{width:69px}
+ .plan-list .plan{padding:22px}
+ .membership .heading{margin-bottom:20px}
+ .commerce .heading{gap:14px}
+ .trade-link .feature-actions{align-items:center}
+ .quote-paper header>div:last-child,.quote-to>div:last-child{text-align:left}
+}
+@media(max-width:565px){
+ .tc-portal .tc-head .top nav{display:grid;grid-template-columns:repeat(4,1fr);gap:0 3px;padding-bottom:7px}
+ .tc-portal .tc-head .top nav a{font-size:.89rem;min-height:39px;padding:8px 1px}
+ .tc-portal .tc-head .top nav a[aria-current]{background:#e8f1ff;border-radius:7px}
+ .tc-portal .tc-head .top nav a[aria-current]:after{display:none}
+ .tc-portal .tc-head .top nav a:last-child{color:#1058ce}
+ .tc-portal .tc-head .top nav a:nth-child(5){grid-column:span 2}
+ .tc-portal .tc-head .top nav a:nth-child(5) .full-link{display:inline}
+ .tc-portal .tc-head .top nav a:nth-child(5) .short-link{display:none}
+ .commerce .heading h1{font-size:1.96rem}
+ .commerce .btns .tc-btn{font-size:.86rem;padding:10px}
+ .quote-builder .trade-fields{grid-template-columns:1fr}
+ .commerce .tc-flex.confirm .tc-btn{width:100%}
+ .tc-portal .intro .actions{gap:10px}
+ .tc-portal .intro .actions a{font-size:.92rem;min-height:46px;padding-inline:12px}
+ .commerce .checkout .btns{flex-direction:column-reverse;align-items:stretch}
+ .tc-portal .end a{font-size:.855rem}
+}
+@media print{
+ @page{size:auto;margin:15mm}
+ body:has(.quote-paper),html:has(.quote-paper){background:white}
+ body:has(.quote-paper) .tc-head,body:has(.quote-paper) .tc-skip,body:has(.quote-paper) .end,.quote-builder>*:not(.quote-paper){display:none!important}
+ .quote-builder,.quote-paper{width:100%;max-width:none;min-height:0;padding:0!important;margin:0;border:0;box-shadow:none;background:white}
+ .quote-paper .scroll-table{overflow:visible;max-height:none;background:none;border:0}
+ .quote-paper table{width:100%;border-collapse:collapse}
+ .quote-paper table td,.quote-paper table th{white-space:normal!important;position:static;font-size:9pt;padding:8px 5px}
+ .quote-paper td:first-child{min-width:0;width:35%}
+ .quote-paper td small{min-width:0}
+ .quote-paper tr,.quote-paper dl,.quote-paper header,.quote-to{break-inside:avoid}
+ .quote-paper thead{display:table-header-group}
+ .quote-paper header>div:last-child,.quote-to>div:last-child{text-align:right}
+}

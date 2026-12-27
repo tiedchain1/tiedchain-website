@@ -1,0 +1,20 @@
+<main class="workspace" id="main">
+  <section class="hero tool-hero"><div class="wrap"><a class="breadcrumb" href="/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#LayoutGrid"></use></svg>Workspace</a><h1>Stock recovery</h1><p>Prioritize inventory by tied-up cost and compare how discounts change your potential recovery.</p></div></section>
+  <div class="wrap work-body">
+    <section class="panel" aria-labelledby="input-title">
+      <div class="between"><div><h2 id="input-title">Import inventory</h2><p>Bring up to 100 products with quantities and unit costs. Add selling prices to model recovery.</p></div><button class="button outline" id="template" type="button"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#FileSpreadsheet"></use></svg>Download Excel template</button></div>
+      <div class="import-grid">
+        <div class="drop" id="drop"><span class="file-icon" aria-hidden="true"></span><div><strong id="filename">Drop your spreadsheet here</strong><small>Excel (.xlsx, .xls), CSV or TSV · Up to 12 MB</small></div><button class="button primary" type="button" id="choose-upload">Choose file</button><input id="file" type="file" accept=".xlsx,.xls,.csv,.tsv" hidden></div>
+        <label class="control"><span>Currency</span><select id="setting"></select><small>Display only · no conversion</small></label>
+      </div>
+      <div class="actions"><button class="button secondary" id="sample" type="button"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Play"></use></svg>Use sample data</button><p class="privacy"><i aria-hidden="true"></i> Files stay in this browser.</p></div>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <details class="help"><summary>File format and calculations</summary><p>Required columns are <code>Product Code</code>, <code>Product Description</code>, <code>Stock Quantity</code> and <code>Unit Cost</code>. Add <code>Selling Price</code>, <code>Minimum Selling Price</code>, <code>Expiration Date</code> and <code>Stock Entry Date</code> if available. Use YYYY-MM-DD or DD/MM/YYYY for text dates.</p><p>Scenarios assume that all eligible units sell at the scenario price and exclude taxes, fees and selling costs. Items with expired dates or without a price count toward stock cost only.</p></details>
+      <details class="help" id="mapping" hidden><summary>Map inventory columns</summary><div id="map-grid" class="map-grid"></div><button class="button primary" id="remap" type="button">Analyze mapped columns</button></details>
+    </section>
+    <section class="results" id="results" tabindex="-1" aria-labelledby="result-title" hidden>
+      <div class="between"><div><h2 id="result-title"></h2><p id="source"></p></div><div class="actions"><a href="#input-title" class="button secondary"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Settings2"></use></svg>Data &amp; settings</a><button class="button outline" id="export" type="button"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#FileSpreadsheet"></use></svg>Export results to Excel</button></div></div>
+      <dl class="kpis" id="kpis"></dl><div class="result-content" id="result-content"></div>
+    </section>
+  </div>
+</main>

@@ -1,0 +1,119 @@
+<main id="main">
+    <section class="intro" aria-labelledby="headline">
+      <div class="wrap intro-grid">
+        <div class="intro-copy">
+          <p class="eyebrow">For wholesalers &amp; distributors</p>
+          <h1 id="headline" tabindex="-1">Smarter inventory.<br><em>Practical AI.</em></h1>
+          <p class="lead">Check invoices, compare supplier prices and build quotes. Turn sales history into a purchasing plan.</p>
+          <div class="actions">
+            <a class="button primary" href="#tools"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ChartColumnIncreasing"></use></svg>Explore tools</a>
+            <a class="button outline" href="/plans">Try a plan</a>
+          </div>
+        </div>
+        <div class="scene">
+          <img src="/assets/distribution.webp" srcset="/assets/distribution-sm.webp 800w, /assets/distribution.webp 1536w" sizes="(max-width:760px) 100vw, (min-width:1400px) 770px, 56vw" alt="Warehouse with automated parcel handling, a delivery truck and a demand chart" width="1536" height="1024" fetchpriority="high">
+        </div>
+      </div>
+    </section>
+    <section class="wrap explore" id="tools" aria-label="Purchasing and planning tools">
+      <article class="feature bill" aria-labelledby="invoice-title">
+        <div class="feature-top">
+          <span class="symbol"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v18l-3.5-2-3.5 2-3.5-2L5 21Z"/><path d="M9 7h6m-6 4h6m-6 4h3"/></svg></span>
+          <div><h2 id="invoice-title">Invoice check</h2><p>Check prices, discounts and free cases against agreed terms.</p></div>
+        </div>
+        <div class="sample-line">Sample · Seabrook Drinks</div>
+        <div class="mini-chart bill-example">
+          <div><span>Agreed net</span><strong>€679.20</strong></div>
+          <div><span>Invoiced net</span><strong>€696.84</strong></div>
+          <div><span>Missed discount</span><strong>+€8.64</strong></div>
+          <div><span>Higher case price</span><strong>+€9.00</strong></div>
+        </div>
+        <dl class="preview-values"><div><dt>Overcharged</dt><dd>€17.64</dd></div><div><dt>Missing gifts</dt><dd>2 cases</dd></div></dl>
+        <div class="feature-actions">
+          <a class="button primary" href="/invoice-check?sample=1" aria-label="Try sample invoices"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Play"></use></svg>Try sample</a>
+          <a href="/invoice-check" aria-label="Use my data for invoice checking"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#FileSpreadsheet"></use></svg>Use my data</a>
+        </div>
+      </article>
+      <article class="feature" aria-labelledby="forecast-title">
+        <div class="feature-top">
+          <span class="symbol"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ChartSpline"></use></svg></span>
+          <div><h2 id="forecast-title">Demand forecast</h2><p>Estimate how much to order from past sales.</p></div>
+        </div>
+        <div class="sample-line">Sample · Sparkling water</div>
+        <div class="mini-chart">
+          <div class="preview-chart"><canvas id="chart" role="img" aria-label="Monthly sales and a six-month demand forecast for sparkling water"></canvas></div>
+          <div class="legend"><span>Actual sales</span><span>Forecast</span></div>
+        </div>
+        <dl class="preview-values"><div><dt>6-month demand</dt><dd id="demo-demand">—</dd></div><div><dt>Suggested order</dt><dd id="demo-order">—</dd></div></dl>
+        <div class="feature-actions">
+          <a class="button primary" id="forecasting-demo-sample" aria-label="Try the forecasting demo" href="/forecasting-demo?sample=1#results"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Play"></use></svg>Try sample</a>
+          <a aria-label="Use my data for forecasting" href="/forecasting-demo"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#FileSpreadsheet"></use></svg>Use my data</a>
+        </div>
+      </article>
+      <article class="feature stock" aria-labelledby="stock-title">
+        <div class="feature-top">
+          <span class="symbol"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Boxes"></use></svg></span>
+          <div><h2 id="stock-title">Stock recovery</h2><p>See how discounts affect revenue and profit.</p></div>
+        </div>
+        <div class="sample-line">Sample · 350 units of lime water</div>
+        <div class="mini-chart slider-box">
+          <div class="between"><label for="discount">Discount on the €8.50 list price</label><output id="discount-value" for="discount">10%</output></div>
+          <input id="discount" type="range" min="0" max="20" value="10" step="1">
+          <div class="between"><span>0%</span><span>20%</span></div>
+          <div class="price-line"><span>Price after discount</span><strong id="net-price">—</strong></div>
+          <p>Unit cost is €4.80. This example assumes all units sell.</p>
+        </div>
+        <dl class="preview-values" aria-live="polite"><div><dt>Potential revenue</dt><dd id="demo-revenue">—</dd></div><div><dt>Gross profit</dt><dd id="demo-profit">—</dd></div></dl>
+        <div class="feature-actions">
+          <a class="button primary" id="stock-recovery-sample" aria-label="Try the stock recovery demo" href="/stock-recovery?sample=1#results"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Play"></use></svg>Try sample</a>
+          <a aria-label="Use my data for stock recovery" href="/stock-recovery"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#FileSpreadsheet"></use></svg>Use my data</a>
+        </div>
+      </article>
+      <div class="commercial-tools">
+       <article class="trade-link"><div class="commercial-heading"><span class="symbol"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z"/></svg></span><h2>Supplier comparison</h2></div>
+        <p>Find the lower cost per delivered case after discounts and free goods. See pack mismatches separately.</p>
+        <div class="feature-actions"><a class="button primary" href="/supplier-comparison?sample=1">Try sample lists</a><a href="/supplier-comparison">Compare my lists</a></div>
+       </article>
+       <article class="trade-link"><div class="commercial-heading"><span class="symbol"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM14 3v5h5M9 12h6m-6 4h4"/></svg></span><h2>Customer quotations</h2></div>
+        <p>Build a priced offer with item discounts, VAT and delivery terms. Export to Excel or save a PDF.</p>
+        <div class="feature-actions"><a class="button primary" href="/quotation?sample=1">Try a sample quote</a><a href="/quotation">Create my quote</a></div>
+       </article>
+      </div>
+      <p class="privacy"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ShieldCheck"></use></svg>Your PDFs and spreadsheets stay in your browser.</p>
+    </section>
+    <section id="services" class="services-band">
+      <div class="wrap">
+        <p class="eyebrow">AI services</p>
+        <div class="between"><h2>Start with a task your team does every day.</h2><a class="button outline" href="/ai-solutions#request"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#MessageSquareText"></use></svg>Discuss a project</a></div>
+        <div class="service-list"><article>
+          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Workflow"></use></svg><h3>Business automation</h3>
+          <p>Combine branch reports, flag low stock and prepare a draft order for review.</p>
+          <a href="/ai-solutions?service=automation#example" aria-label="See an example of business automation">See an example</a>
+        </article>
+<article>
+          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Bot"></use></svg><h3>Custom AI assistants</h3>
+          <p>Help staff answer questions using your product sheets and internal procedures.</p>
+          <a href="/ai-solutions?service=assistants#example" aria-label="See an example of a custom AI assistant">See an example</a>
+        </article>
+<article>
+          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#GraduationCap"></use></svg><h3>AI staff training</h3>
+          <p>Practise drafting supplier emails and checking AI summaries against the original reports.</p>
+          <a href="/ai-solutions?service=training#example" aria-label="See an example of AI staff training">See an example</a>
+        </article></div>
+      </div>
+    </section>
+    <section id="founder" aria-labelledby="founder-name">
+      <div class="wrap founder-grid">
+        <div>
+          <p class="eyebrow">About the founder</p>
+          <h2 id="founder-name">Despoina Karasakalidou</h2>
+          <p class="role-title">Founder at TiedChain</p>
+          <div class="channels"><a href="mailto:tiedchain1@gmail.com"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#Mail"></use></svg>tiedchain1@gmail.com</a></div>
+        </div>
+        <div class="bio">
+          <p>I work in purchasing, demand forecasting and inventory planning in the food and beverage wholesale sector.</p>
+          <p>I built TiedChain to help buyers answer the questions I face every day. How much should we order? Which products are moving too slowly? What can we automate while keeping the buyer in control?</p>
+        </div>
+      </div>
+    </section>
+  </main>

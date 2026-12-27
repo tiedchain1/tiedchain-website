@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.local/
+.env*
+.wrangler/
+*.log
+*.db*
+*.sqlite*
+!.env.example
+out/
+*.p8
+*.pem
+.dev.vars*
