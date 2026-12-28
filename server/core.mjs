@@ -2,7 +2,7 @@ import {plans,events,dayKey} from '../lib/catalog.mjs';
 import {contactAddress,contactDraft} from '../lib/contact.mjs';
 import {randomBytes,createHash} from 'node:crypto';
 import {Buffer} from 'node:buffer';
-const publicFiles=new Set(['/login.js','/login.css','/assets/passage.webp','/assets/tiedchain-logo.jpg',
+const publicFiles=new Set(['/login.js','/login.css','/assets/passage.webp','/assets/tiedchain-logo.jpg','/assets/discover-tiedchain.jpg',
   '/assets/dm-sans-400Regular.woff','/assets/dm-sans-700Bold.woff','/assets/dm-sans-license.txt']);
 const routes=new Set(['/','/account','/invoice-check','/forecasting-demo','/stock-recovery','/ai-solutions','/about','/supplier-comparison','/quotation','/tutorials','/plans','/usage']);
 const token=()=>randomBytes(32).toString('hex');
@@ -130,6 +130,12 @@ export function createHandler({verifyGoogle,verifyFirebase,firebaseVerificationR
       if(method==='GET'||method==='HEAD'){
         if(path==='/privacy'||path==='/privacy/')return env.ASSETS.fetch(new Request(new URL('/privacy.html',url.origin),{method}));
         if(path==='/terms'||path==='/terms/')return env.ASSETS.fetch(new Request(new URL('/terms.html',url.origin),{method}));
+        // Only the promotional video is public; demo/tutorial media remains protected.
+        if(path==='/assets/discover-tiedchain.mp4'){
+          const headers=new Headers();
+          for(const name of ['Range','If-Range'])if(request.headers.has(name))headers.set(name,request.headers.get(name));
+          return env.ASSETS.fetch(new Request(new URL(path,url.origin),{method,headers}));
+        }
         // Public HTML contains only the sign-in bundle. Each workspace file is gated below.
         if(routes.has(path)||routes.has(path.replace(/\/$/,''))||path==='/index.html'||publicFiles.has(path)){
           const source=new URL(publicFiles.has(path)?path:'/index.html',url.origin);

@@ -12,9 +12,9 @@ export function Roles({initial}:{initial?:Role|null}){
   </label>)}
  </fieldset>
 }
-export function Shell({children,local}:{children:ReactNode;local?:boolean}){
+export function Shell({children,local,promo=false}:{children:ReactNode;local?:boolean;promo?:boolean}){
  return <main className="entry">
-  <div className="port"><div className="port-top"><Brand/></div><div className="port-caption"><p>Supply chain tools</p><h2>Every detail<br/>counts.</h2></div></div>
+  <div className={promo?"port port-with-promo":"port"}><div className="port-top"><Brand/></div>{promo&&<section className="discover-promo" aria-labelledby="discover-title"><h2 id="discover-title">Discover TiedChain</h2><p>See how we work together to improve the supply chain, from source to consumer.</p><video controls playsInline preload="none" poster="/assets/discover-tiedchain.jpg" aria-label="Discover TiedChain — introduction video in English with English captions"><source src="/assets/discover-tiedchain.mp4" type="video/mp4"/>Your browser does not support video playback.</video></section>}<div className="port-caption"><p>Supply chain tools</p><h2>Every detail<br/>counts.</h2></div></div>
   <div className="entry-main">
     <section className="enrol">{children}</section>
     <div className="entry-foot"><span>© TiedChain</span><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="mailto:tiedchain1@gmail.com">Contact support</a></div>

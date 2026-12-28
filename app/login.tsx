@@ -67,7 +67,7 @@ async function boot(){
      window.openWorkspace(visitor);return;
    }
    document.title=(visitor?'Account':'Sign up or sign in')+' | TiedChain';
-   createRoot(root).render(<Shell local={local}>{visitor?<Account visitor={visitor}/>:<MemberEntry config={data}/>}</Shell>);
+   createRoot(root).render(<Shell local={local} promo={!visitor&&location.pathname==="/"}>{visitor?<Account visitor={visitor}/>:<MemberEntry config={data}/>}</Shell>);
  }catch(err){
    createRoot(root).render(<Shell><h1>Account access</h1><p>{(err as Error).message}</p><a className="tc-btn main-btn wide" href="/">Try again</a></Shell>);
  }
