@@ -2,9 +2,17 @@ import {plans,events,dayKey} from '../lib/catalog.mjs';
 import {contactAddress,contactDraft} from '../lib/contact.mjs';
 import {randomBytes,createHash} from 'node:crypto';
 import {Buffer} from 'node:buffer';
-const publicFiles=new Set(['/login.js','/login.css','/assets/passage.webp','/assets/tiedchain-logo.jpg','/assets/discover-tiedchain.jpg',
+const publicFiles=new Set(['/login.js','/login.css','/marketing.css','/assets/distribution-sm.webp','/assets/passage.webp','/assets/tiedchain-logo.jpg','/assets/discover-tiedchain.jpg',
   '/assets/dm-sans-400Regular.woff','/assets/dm-sans-700Bold.woff','/assets/dm-sans-license.txt']);
 const routes=new Set(['/','/account','/invoice-check','/forecasting-demo','/stock-recovery','/ai-solutions','/about','/supplier-comparison','/quotation','/tutorials','/plans','/usage']);
+// Public marketing content is intentionally separate from authenticated workspace files.
+const marketingPages=new Map([
+  ['/tools/demand-forecasting','/marketing/demand-forecasting.html'],
+  ['/tools/stock-recovery','/marketing/stock-recovery.html'],
+  ['/tools/invoice-analysis','/marketing/invoice-analysis.html'],
+  ['/tools/supplier-price-comparison','/marketing/supplier-price-comparison.html'],
+  ['/tools/quotation-generator','/marketing/quotation-generator.html']
+]);
 const token=()=>randomBytes(32).toString('hex');
 const hash=s=>createHash('sha256').update(s).digest('hex');
 const result=(data,status=200,headers={})=>Response.json(data,{status,headers});
@@ -13,13 +21,13 @@ const now=()=>Math.floor(Date.now()/1000);
 const validRole=role=>role==='merchant'||role==='student';
 const safeId=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
 const emailOf=v=>typeof v==='string' && v.length<=254 && /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[a-zA-Z]{2,}$/.test(v.trim())?v.trim().toLowerCase():'';
-function secure(res,google,emailEnabled){
+function secure(res,google,emailEnabled,indexable=false){
   const headers=new Headers(res.headers);
   headers.set('Cache-Control','private, no-store');
   headers.set('Referrer-Policy','strict-origin-when-cross-origin');
   headers.set('X-Content-Type-Options','nosniff');
   headers.set('X-Frame-Options','DENY');
-  headers.set('X-Robots-Tag','noindex, nofollow');
+  headers.set('X-Robots-Tag',indexable&&res.status===200?'index, follow':'noindex, nofollow');
   headers.set('Cross-Origin-Opener-Policy','same-origin-allow-popups');
   headers.set('Permissions-Policy','camera=(), microphone=(), geolocation=()');
   headers.set('Strict-Transport-Security','max-age=31536000');
@@ -63,6 +71,7 @@ export function createHandler({verifyGoogle,verifyFirebase,firebaseVerificationR
     const url=new URL(request.url);
     const path=url.pathname;
     const method=request.method;
+    let indexable=false;
     const googleId=env.AUTH_METHOD==='google'&&/^[\w-]+\.apps\.googleusercontent\.com$/.test(env.GOOGLE_CLIENT_ID||'')?env.GOOGLE_CLIENT_ID:null;
     // Publish only the Firebase web SDK key verified against the authorised fingerprint.
     const firebaseKey=typeof env.FIREBASE_API_KEY==='string'&&/^AIza[A-Za-z0-9_-]{35}$/.test(env.FIREBASE_API_KEY)&&hash(env.FIREBASE_API_KEY)===env.FIREBASE_WEB_KEY_SHA256?env.FIREBASE_API_KEY:null;
@@ -136,7 +145,29 @@ export function createHandler({verifyGoogle,verifyFirebase,firebaseVerificationR
           for(const name of ['Range','If-Range'])if(request.headers.has(name))headers.set(name,request.headers.get(name));
           return env.ASSETS.fetch(new Request(new URL(path,url.origin),{method,headers}));
         }
-        // Public HTML contains only the sign-in bundle. Each workspace file is gated below.
+        // Serve static, crawlable marketing pages. Never publish the sign-in page or workspace.
+        const normalized=path.replace(/\/$/,'');
+        if(marketingPages.has(normalized)){
+          if(path!==normalized){
+            const target=new URL(request.url);target.pathname=normalized;
+            return Response.redirect(target.href,308);
+          }
+          indexable=true;
+          return env.ASSETS.fetch(new Request(new URL(marketingPages.get(normalized),url.origin),{method}));
+        }
+        if(path.startsWith('/tools/'))return error('not_found',404);
+        if(path==='/'&&!url.searchParams.has('access')){
+          // Signed-in and role-selection visitors keep the existing entry point.
+          const visitor=sid&&db&&googleId?await lookup():null;
+          if(!visitor){
+            indexable=true;
+            return env.ASSETS.fetch(new Request(new URL('/marketing/index.html',url.origin),{method}));
+          }
+        }
+        if(path==='/robots.txt'||path==='/sitemap.xml'){
+          return env.ASSETS.fetch(new Request(new URL(path,url.origin),{method}));
+        }
+        // The protected workspace remains behind the existing sign-in flow.
         if(routes.has(path)||routes.has(path.replace(/\/$/,''))||path==='/index.html'||publicFiles.has(path)){
           const source=new URL(publicFiles.has(path)?path:'/index.html',url.origin);
           return env.ASSETS.fetch(new Request(source,{method}));
@@ -266,7 +297,7 @@ export function createHandler({verifyGoogle,verifyFirebase,firebaseVerificationR
       }
       return error('not_found',404);
     }
-    try{return secure(await route(),googleId,emailEnabled)}
+    try{return secure(await route(),googleId,emailEnabled,indexable)}
     catch{return secure(error('unavailable',503),googleId,emailEnabled)}
   }
 }

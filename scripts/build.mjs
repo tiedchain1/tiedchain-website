@@ -13,6 +13,10 @@ await cp('public/assets/tutorials','dist/assets/tutorials',{recursive:true});
 await copyFile('public/privacy.html','dist/privacy.html');
 await copyFile('public/terms.html','dist/terms.html');
 await copyFile('app/index.html','dist/index.html');
+await cp('public/marketing','dist/marketing',{recursive:true});
+await copyFile('public/marketing.css','dist/marketing.css');
+await copyFile('public/robots.txt','dist/robots.txt');
+await copyFile('public/sitemap.xml','dist/sitemap.xml');
 await copyFile('assets/xlsx.full.min.js','dist/assets/xlsx.full.min.js');
 for(const f of ['file-tools.mjs','data.mjs','tiedchain-logo.jpg','passage.webp','distribution.webp','distribution-sm.webp','discover-tiedchain.mp4','discover-tiedchain.jpg','dm-sans-400Regular.woff','dm-sans-700Bold.woff','dm-sans-license.txt','icons.svg','mark.svg','sheetjs-license.txt','lucide-license.txt']){
   await copyFile('public/assets/'+f,'dist/assets/'+f);

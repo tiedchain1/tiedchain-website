@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /api/
+Disallow: /workspace.js
+Disallow: /workspace.css
+Disallow: /sample/
+Disallow: /pdfjs/
+Disallow: /assets/tutorials/
+Sitemap: https://tiedchain.com/sitemap.xml
