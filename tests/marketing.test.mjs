@@ -86,3 +86,25 @@ test('Simulated sign-in, role selection and sign-out preserve the correct home r
  assert.equal(await (await get('/')).text(),'/marketing/index.html');
  assert.equal((await get('/workspace.js')).status,401);
 });
+
+test('Public promo MP4 supports exact seeking ranges even if Assets ignores Range',async()=>{
+ const media=Uint8Array.from({length:250},(_,i)=>i);
+ const sourceHeaders={'Content-Type':'video/mp4','Content-Length':String(media.length),'ETag':'"promo-v1"'};
+ const env={AUTH_METHOD:'google',GOOGLE_CLIENT_ID:'test.apps.googleusercontent.com',APP_ORIGIN:origin,ACCESS_MODE:'members',
+  ASSETS:{fetch:async r=>new Response(r.method==='HEAD'?null:media,{headers:sourceHeaders})}};
+ const handle=createHandler({verifyGoogle:async()=>{throw Error('not used')}});
+ const get=(range='',method='GET',ifRange='')=>handle(new Request(origin+'/assets/discover-tiedchain.mp4?v=2',{method,headers:{...(range?{Range:range}:{}),...(ifRange?{'If-Range':ifRange}:{})}}),env);
+ for(const [range,start,end] of [['bytes=0-1',0,1],['bytes=100-129',100,129],['bytes=200-',200,249],['bytes=-30',220,249],['bytes=248-900',248,249],['bytes=-999',0,249]]){
+  const res=await get(range);assert.equal(res.status,206,range);
+  assert.equal(res.headers.get('Accept-Ranges'),'bytes');assert.equal(res.headers.get('Content-Range'),`bytes ${start}-${end}/250`);
+  assert.equal(res.headers.get('Content-Type'),'video/mp4');assert.equal(res.headers.get('Content-Length'),String(end-start+1));
+  assert.deepEqual(new Uint8Array(await res.arrayBuffer()),media.subarray(start,end+1));
+ }
+ for(const range of ['bytes=250-','bytes=8-5','bytes=-0']){
+  const res=await get(range);assert.equal(res.status,416,range);assert.equal(res.headers.get('Content-Range'),'bytes */250');assert.equal((await res.arrayBuffer()).byteLength,0);
+ }
+ const full=await get();assert.equal(full.status,200);assert.equal(full.headers.get('Accept-Ranges'),'bytes');assert.deepEqual(new Uint8Array(await full.arrayBuffer()),media);
+ const head=await get('','HEAD');assert.equal(head.status,200);assert.equal(head.headers.get('Accept-Ranges'),'bytes');assert.equal(head.headers.get('Content-Length'),'250');assert.equal((await head.arrayBuffer()).byteLength,0);
+ const match=await get('bytes=200-','GET','"promo-v1"');assert.equal(match.status,206);
+ const stale=await get('bytes=200-','GET','"old"');assert.equal(stale.status,200);assert.equal((await stale.arrayBuffer()).byteLength,250);
+});

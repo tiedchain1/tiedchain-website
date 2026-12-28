@@ -2,7 +2,7 @@ import {plans,events,dayKey} from '../lib/catalog.mjs';
 import {contactAddress,contactDraft} from '../lib/contact.mjs';
 import {randomBytes,createHash} from 'node:crypto';
 import {Buffer} from 'node:buffer';
-const publicFiles=new Set(['/login.js','/login.css','/marketing.css','/assets/distribution-sm.webp','/assets/passage.webp','/assets/tiedchain-logo.jpg','/assets/discover-tiedchain.jpg',
+const publicFiles=new Set(['/login.js','/login.css','/marketing.css','/marketing-video.js','/assets/distribution-sm.webp','/assets/passage.webp','/assets/tiedchain-logo.jpg','/assets/discover-tiedchain.jpg',
   '/assets/dm-sans-400Regular.woff','/assets/dm-sans-700Bold.woff','/assets/dm-sans-license.txt']);
 const routes=new Set(['/','/account','/invoice-check','/forecasting-demo','/stock-recovery','/ai-solutions','/about','/supplier-comparison','/quotation','/tutorials','/plans','/usage']);
 // Public marketing content is intentionally separate from authenticated workspace files.
@@ -21,6 +21,39 @@ const now=()=>Math.floor(Date.now()/1000);
 const validRole=role=>role==='merchant'||role==='student';
 const safeId=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
 const emailOf=v=>typeof v==='string' && v.length<=254 && /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[a-zA-Z]{2,}$/.test(v.trim())?v.trim().toLowerCase():'';
+// The Assets binding can ignore Range and send the full MP4. Construct exact
+// single-range responses when that happens, so the browser can seek immediately.
+async function publicVideo(request,assets){
+  const url=new URL('/assets/discover-tiedchain.mp4',request.url);
+  const head=request.method==='HEAD';
+  const source=await assets.fetch(new Request(url,{method:request.method}));
+  if(source.status!==200)return source;
+  const headers=new Headers(source.headers);
+  headers.set('Accept-Ranges','bytes');
+  const range=request.headers.get('Range');
+  const validator=request.headers.get('If-Range');
+  const etag=headers.get('ETag');
+  const lastModified=headers.get('Last-Modified');
+  const matchesValidator=!validator||(etag&&!etag.startsWith('W/')&&validator===etag)||
+    (lastModified&&Number.isFinite(Date.parse(validator))&&Date.parse(lastModified)<=Date.parse(validator));
+  const parts=range?.match(/^bytes=(\d*)-(\d*)$/i);
+  if(head||!parts||(!parts[1]&&!parts[2])||!matchesValidator)
+    return new Response(head?null:source.body,{status:200,headers});
+  // The only file permitted on this path is the small, public introduction video.
+  const data=new Uint8Array(await source.arrayBuffer());
+  const total=data.byteLength;
+  let first=parts[1]?Number(parts[1]):Math.max(0,total-Number(parts[2]));
+  let last=parts[1]&&parts[2]?Math.min(Number(parts[2]),total-1):total-1;
+  headers.delete('Content-Encoding');
+  if(!Number.isSafeInteger(first)||!Number.isSafeInteger(last)||first<0||first>=total||last<first){
+    headers.set('Content-Range',`bytes */${total}`);
+    headers.set('Content-Length','0');
+    return new Response(null,{status:416,headers});
+  }
+  headers.set('Content-Range',`bytes ${first}-${last}/${total}`);
+  headers.set('Content-Length',String(last-first+1));
+  return new Response(data.subarray(first,last+1),{status:206,headers});
+}
 function secure(res,google,emailEnabled,indexable=false){
   const headers=new Headers(res.headers);
   headers.set('Cache-Control','private, no-store');
@@ -141,9 +174,7 @@ export function createHandler({verifyGoogle,verifyFirebase,firebaseVerificationR
         if(path==='/terms'||path==='/terms/')return env.ASSETS.fetch(new Request(new URL('/terms.html',url.origin),{method}));
         // Only the promotional video is public; demo/tutorial media remains protected.
         if(path==='/assets/discover-tiedchain.mp4'){
-          const headers=new Headers();
-          for(const name of ['Range','If-Range'])if(request.headers.has(name))headers.set(name,request.headers.get(name));
-          return env.ASSETS.fetch(new Request(new URL(path,url.origin),{method,headers}));
+          return publicVideo(request,env.ASSETS);
         }
         // Serve static, crawlable marketing pages. Never publish the sign-in page or workspace.
         const normalized=path.replace(/\/$/,'');
@@ -193,9 +224,7 @@ export function createHandler({verifyGoogle,verifyFirebase,firebaseVerificationR
         }
         if(!/^\/(?:workspace\.(?:js|css)|(?:assets|sample|pdfjs)\/[a-zA-Z0-9_./-]+)$/.test(path) || path.includes('..'))return error('not_found',404);
         if(path==='/assets/tutorials/demand-forecast.mp4'||path==='/assets/tutorials/stock-recovery.mp4'){
-          const headers=new Headers();
-          for(const name of ['Range','If-Range'])if(request.headers.has(name))headers.set(name,request.headers.get(name));
-          return env.ASSETS.fetch(new Request(new URL(path,url.origin),{method,headers}));
+          return publicVideo(request,env.ASSETS);
         }
         return env.ASSETS.fetch(new Request(new URL(path,url.origin),{method}));
       }

@@ -15,6 +15,7 @@ await copyFile('public/terms.html','dist/terms.html');
 await copyFile('app/index.html','dist/index.html');
 await cp('public/marketing','dist/marketing',{recursive:true});
 await copyFile('public/marketing.css','dist/marketing.css');
+await copyFile('public/marketing-video.js','dist/marketing-video.js');
 await copyFile('public/robots.txt','dist/robots.txt');
 await copyFile('public/sitemap.xml','dist/sitemap.xml');
 await copyFile('assets/xlsx.full.min.js','dist/assets/xlsx.full.min.js');
