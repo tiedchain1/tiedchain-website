@@ -155,7 +155,7 @@ export function createHandler({verifyGoogle,verifyFirebase,firebaseVerificationR
           return result({counts:results});
         }
         if(!/^\/(?:workspace\.(?:js|css)|(?:assets|sample|pdfjs)\/[a-zA-Z0-9_./-]+)$/.test(path) || path.includes('..'))return error('not_found',404);
-        if(path==='/assets/tutorials/demand-forecast.mp4'){
+        if(path==='/assets/tutorials/demand-forecast.mp4'||path==='/assets/tutorials/stock-recovery.mp4'){
           const headers=new Headers();
           for(const name of ['Range','If-Range'])if(request.headers.has(name))headers.set(name,request.headers.get(name));
           return env.ASSETS.fetch(new Request(new URL(path,url.origin),{method,headers}));

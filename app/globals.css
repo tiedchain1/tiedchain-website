@@ -138,6 +138,7 @@ button:disabled{opacity:.52;cursor:not-allowed}
 .tutorial-player video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:var(--navy)}
 .tutorial-files{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .tutorial-more{margin-top:15px!important;font-weight:700}
+.tutorial-library + .tutorial-library{margin-top:24px}
 .tutorial-library .between{align-items:flex-start}
 .tutorial-library>p{max-width:75ch}
 /* Keep the additional navigation item usable on narrower screens. */
