@@ -2,7 +2,7 @@ import {plans,events,dayKey} from '../lib/catalog.mjs';
 import {contactAddress,contactDraft} from '../lib/contact.mjs';
 import {randomBytes,createHash} from 'node:crypto';
 import {Buffer} from 'node:buffer';
-const publicFiles=new Set(['/login.js','/login.css','/marketing.css','/marketing-video.js','/assets/distribution-sm.webp','/assets/passage.webp','/assets/tiedchain-logo.jpg','/assets/discover-tiedchain.jpg',
+const publicFiles=new Set(['/login.js','/login.css','/marketing.css','/marketing-video.js','/intro-player.css','/assets/distribution-sm.webp','/assets/passage.webp','/assets/tiedchain-logo.jpg','/assets/discover-tiedchain.jpg',
   '/assets/dm-sans-400Regular.woff','/assets/dm-sans-700Bold.woff','/assets/dm-sans-license.txt']);
 const routes=new Set(['/','/account','/invoice-check','/forecasting-demo','/stock-recovery','/ai-solutions','/about','/supplier-comparison','/quotation','/tutorials','/plans','/usage']);
 // Public marketing content is intentionally separate from authenticated workspace files.
@@ -69,7 +69,7 @@ function secure(res,google,emailEnabled,indexable=false){
   headers.set('Content-Security-Policy',[
    "default-src 'self'","base-uri 'none'","form-action 'self'","object-src 'none'","frame-ancestors 'none'",
    "script-src 'self'"+g,"style-src 'self' 'unsafe-inline'"+g,"worker-src 'self' blob:",
-   "img-src 'self' data: blob:","font-src 'self' data: blob:","connect-src 'self' blob:"+g+firebase,"frame-src 'self'"+g
+   "img-src 'self' data: blob:","media-src 'self' blob:","font-src 'self' data: blob:","connect-src 'self' blob:"+g+firebase,"frame-src 'self'"+g
   ].join('; '));
   return new Response(res.body,{status:res.status,headers});
 }

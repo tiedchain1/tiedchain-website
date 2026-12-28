@@ -23,7 +23,7 @@ test('Public home and tool information are indexable without an account',async()
   ['/tools/supplier-price-comparison','/marketing/supplier-price-comparison.html'],
   ['/tools/quotation-generator','/marketing/quotation-generator.html']]){
   const r=await get(path);assert.equal(r.status,200);assert.equal(await r.text(),file);assert.equal(r.headers.get('X-Robots-Tag'),'index, follow');
-  assert.equal(r.headers.get('X-Content-Type-Options'),'nosniff');assert.match(r.headers.get('Content-Security-Policy'),/frame-ancestors 'none'/);
+  assert.equal(r.headers.get('X-Content-Type-Options'),'nosniff');assert.match(r.headers.get('Content-Security-Policy'),/frame-ancestors 'none'/);assert.match(r.headers.get('Content-Security-Policy'),/media-src 'self' blob:/);
  }
  const head=await get('/',{method:'HEAD'});assert.equal(head.status,200);assert.equal(head.headers.get('X-Robots-Tag'),'index, follow');
  const trailing=await get('/tools/demand-forecasting/');assert.equal(trailing.status,308);assert.equal(trailing.headers.get('Location'),origin+'/tools/demand-forecasting');
@@ -48,7 +48,7 @@ test('Existing signed-in and role-selection flows still serve the private shell'
 });
 test('SEO documents, brand assets and privacy/terms work without login',async()=>{
  const {get}=fixtures();
- for(const path of ['/robots.txt','/sitemap.xml','/marketing.css','/assets/tiedchain-logo.jpg','/assets/distribution-sm.webp','/assets/discover-tiedchain.jpg','/assets/discover-tiedchain.mp4','/privacy','/terms']){
+ for(const path of ['/robots.txt','/sitemap.xml','/marketing.css','/intro-player.css','/marketing-video.js','/assets/tiedchain-logo.jpg','/assets/distribution-sm.webp','/assets/discover-tiedchain.jpg','/assets/discover-tiedchain.mp4','/privacy','/terms']){
   assert.equal((await get(path)).status,200);
  }
  const r=await get('/tools/unknown');assert.notEqual(r.headers.get('X-Robots-Tag'),'index, follow');
