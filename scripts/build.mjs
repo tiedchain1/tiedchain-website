@@ -28,7 +28,7 @@ for(const f of ['pdf.min.mjs','pdf.worker.min.mjs'])await copyFile(pdf+'legacy/b
 await cp(pdf+'standard_fonts','dist/pdfjs/standard_fonts',{recursive:true});
 await copyFile(pdf+'LICENSE','dist/pdfjs/LICENSE');
 await build({
-  entryPoints:['app/login.tsx','app/workspace.tsx'],bundle:true,minify:true,format:'esm',target:'es2022',
+  entryPoints:['app/login.tsx','app/workspace.tsx','app/demo.mjs'],bundle:true,minify:true,format:'esm',target:'es2022',
   outdir:'dist',loader:{'.html':'text'},external:['/assets/*'],define:{'process.env.NODE_ENV':'"production"'},
   legalComments:'eof'
 });

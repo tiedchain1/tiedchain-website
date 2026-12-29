@@ -108,3 +108,12 @@ test('Public promo MP4 supports exact seeking ranges even if Assets ignores Rang
  const match=await get('bytes=200-','GET','"promo-v1"');assert.equal(match.status,206);
  const stale=await get('bytes=200-','GET','"old"');assert.equal(stale.status,200);assert.equal((await stale.arrayBuffer()).byteLength,250);
 });
+
+test('Public sample demos are accessible while workspace and uploads remain protected',async()=>{
+ const {get}=fixtures();
+ for(const tool of ['demand-forecasting','stock-recovery','invoice-analysis','supplier-price-comparison','quotation-generator']){
+  const r=await get('/demo?tool='+tool);assert.equal(r.status,200);assert.equal(await r.text(),'/marketing/demo.html');assert.equal(r.headers.get('X-Robots-Tag'),'noindex, nofollow');
+ }
+ assert.equal((await get('/demo.js')).status,200);
+ for(const path of ['/workspace.js','/sample/invoice.pdf','/assets/data.mjs','/api/usage'])assert.equal((await get(path)).status,401);
+});

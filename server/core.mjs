@@ -2,7 +2,7 @@ import {plans,events,dayKey} from '../lib/catalog.mjs';
 import {contactAddress,contactDraft} from '../lib/contact.mjs';
 import {randomBytes,createHash} from 'node:crypto';
 import {Buffer} from 'node:buffer';
-const publicFiles=new Set(['/login.js','/login.css','/marketing.css','/marketing-video.js','/intro-player.css','/assets/distribution-sm.webp','/assets/passage.webp','/assets/tiedchain-logo.jpg','/assets/discover-tiedchain.jpg',
+const publicFiles=new Set(['/login.js','/login.css','/marketing.css','/marketing-video.js','/intro-player.css','/demo.js','/assets/distribution-sm.webp','/assets/passage.webp','/assets/tiedchain-logo.jpg','/assets/discover-tiedchain.jpg',
   '/assets/dm-sans-400Regular.woff','/assets/dm-sans-700Bold.woff','/assets/dm-sans-license.txt']);
 const routes=new Set(['/','/account','/invoice-check','/forecasting-demo','/stock-recovery','/ai-solutions','/about','/supplier-comparison','/quotation','/tutorials','/plans','/usage']);
 // Public marketing content is intentionally separate from authenticated workspace files.
@@ -186,6 +186,7 @@ export function createHandler({verifyGoogle,verifyFirebase,firebaseVerificationR
           indexable=true;
           return env.ASSETS.fetch(new Request(new URL(marketingPages.get(normalized),url.origin),{method}));
         }
+        if(path==='/demo')return env.ASSETS.fetch(new Request(new URL('/marketing/demo.html',url.origin),{method}));
         if(path.startsWith('/tools/'))return error('not_found',404);
         if(path==='/'&&!url.searchParams.has('access')){
           // Signed-in and role-selection visitors keep the existing entry point.

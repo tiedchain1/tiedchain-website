@@ -1,6 +1,6 @@
 # TiedChain for Cloudflare Workers
 
-This is the source of the TiedChain members’ site. The package uses the original TiedChain artwork and the five tools from the private trial. Cloudflare hosts the application. Users access the tools after Google sign-in and role selection.
+This is the source of the TiedChain members’ site. The package uses the original TiedChain artwork and the five tools from the private trial. Cloudflare hosts the application. Visitors can try five separate sample-only demos without signing in. Users access the full workspace, personal files and exports after verified sign-in and role selection.
 
 ## Release status
 
