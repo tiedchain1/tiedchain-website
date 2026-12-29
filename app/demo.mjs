@@ -83,6 +83,7 @@ function start(){
  const requested=new URLSearchParams(location.search).get('tool');
  const key=Object.hasOwn(demos,requested)?requested:'demand-forecasting';
  const demo=demos[key];
+ for(const tutorial of document.querySelectorAll('[data-demo-tutorial]'))tutorial.hidden=tutorial.dataset.demoTutorial!==key;
  document.title=titles[key]+' sample demo | TiedChain';
  document.getElementById('demo-title').textContent=titles[key]+' — sample demo';
  document.getElementById('demo-description').textContent=descriptions[key];

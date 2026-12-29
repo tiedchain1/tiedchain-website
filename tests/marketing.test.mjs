@@ -33,7 +33,7 @@ test('Login routes and private assets remain non-indexable',async()=>{
  for(const path of ['/?access=signin','/?access=register','/?access=reset','/account','/invoice-check','/forecasting-demo','/stock-recovery','/supplier-comparison','/quotation']){
   const r=await get(path);assert.equal(r.status,200);assert.equal(await r.text(),'/index.html');assert.equal(r.headers.get('X-Robots-Tag'),'noindex, nofollow');
  }
- for(const path of ['/workspace.js','/workspace.css','/sample/invoice.pdf','/assets/data.mjs','/assets/tutorials/demand-forecast.mp4','/pdfjs/pdf.min.mjs','/api/usage']){
+ for(const path of ['/workspace.js','/workspace.css','/sample/invoice.pdf','/assets/data.mjs','/assets/tutorials/TiedChain_Forecast_Example.xlsx','/pdfjs/pdf.min.mjs','/api/usage']){
   const r=await get(path);assert.equal(r.status,401);assert.equal(r.headers.get('X-Robots-Tag'),'noindex, nofollow');
  }
 });
@@ -117,3 +117,22 @@ test('Public sample demos are accessible while workspace and uploads remain prot
  assert.equal((await get('/demo.js')).status,200);
  for(const path of ['/workspace.js','/sample/invoice.pdf','/assets/data.mjs','/api/usage'])assert.equal((await get(path)).status,401);
 });
+
+ test('The public tutorial videos return their own bytes and support seek ranges, without exposing practice workbooks',async()=>{
+ const paths=['/assets/discover-tiedchain.mp4','/assets/tutorials/demand-forecast.mp4','/assets/tutorials/stock-recovery.mp4'];
+ const media=new Map(paths.map((path,i)=>[path,Uint8Array.from({length:16},(_,j)=>i*30+j)]));
+ const env={AUTH_METHOD:'google',GOOGLE_CLIENT_ID:'test.apps.googleusercontent.com',APP_ORIGIN:origin,ACCESS_MODE:'members',DB:{},ASSETS:{fetch:async r=>{
+  const path=new URL(r.url).pathname,body=media.get(path);
+  if(!body)return new Response('asset');
+  return new Response(r.method==='HEAD'?null:body,{headers:{'Content-Type':'video/mp4','Content-Length':String(body.length)}});
+ }}};
+ const handle=createHandler({verifyGoogle:async()=>{throw Error('not used')}});
+ const get=(path,headers={},method='GET')=>handle(new Request(origin+path,{method,headers}),env);
+ for(const path of paths){
+  const expected=media.get(path),full=await get(path);assert.equal(full.status,200);assert.deepEqual(new Uint8Array(await full.arrayBuffer()),expected);
+  const partial=await get(path,{Range:'bytes=3-9'});assert.equal(partial.status,206);assert.equal(partial.headers.get('Content-Range'),'bytes 3-9/16');assert.deepEqual(new Uint8Array(await partial.arrayBuffer()),expected.slice(3,10));
+  const head=await get(path,{},'HEAD');assert.equal(head.status,200);assert.equal(head.headers.get('Accept-Ranges'),'bytes');assert.equal(head.headers.get('Content-Length'),'16');
+ }
+ for(const path of ['/assets/tutorials/demand-forecast.jpg','/assets/tutorials/stock-recovery.jpg'])assert.equal((await get(path)).status,200);
+ for(const path of ['/assets/tutorials/TiedChain_Forecast_Example.xlsx','/assets/tutorials/TiedChain_Stock_Recovery_Results.xlsx','/assets/tutorials/other.mp4','/workspace.js'])assert.equal((await get(path)).status,401);
+ });

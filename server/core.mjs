@@ -2,8 +2,9 @@ import {plans,events,dayKey} from '../lib/catalog.mjs';
 import {contactAddress,contactDraft} from '../lib/contact.mjs';
 import {randomBytes,createHash} from 'node:crypto';
 import {Buffer} from 'node:buffer';
-const publicFiles=new Set(['/login.js','/login.css','/marketing.css','/marketing-video.js','/intro-player.css','/demo.js','/assets/distribution-sm.webp','/assets/passage.webp','/assets/tiedchain-logo.jpg','/assets/discover-tiedchain.jpg',
+const publicFiles=new Set(['/login.js','/login.css','/marketing.css','/marketing-video.js','/intro-player.css','/demo.js','/assets/distribution-sm.webp','/assets/passage.webp','/assets/tiedchain-logo.jpg','/assets/discover-tiedchain.jpg','/assets/tutorials/demand-forecast.jpg','/assets/tutorials/stock-recovery.jpg',
   '/assets/dm-sans-400Regular.woff','/assets/dm-sans-700Bold.woff','/assets/dm-sans-license.txt']);
+const publicVideoPaths=new Set(['/assets/discover-tiedchain.mp4','/assets/tutorials/demand-forecast.mp4','/assets/tutorials/stock-recovery.mp4']);
 const routes=new Set(['/','/account','/invoice-check','/forecasting-demo','/stock-recovery','/ai-solutions','/about','/supplier-comparison','/quotation','/tutorials','/plans','/usage']);
 // Public marketing content is intentionally separate from authenticated workspace files.
 const marketingPages=new Map([
@@ -23,8 +24,9 @@ const safeId=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
 const emailOf=v=>typeof v==='string' && v.length<=254 && /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[a-zA-Z]{2,}$/.test(v.trim())?v.trim().toLowerCase():'';
 // The Assets binding can ignore Range and send the full MP4. Construct exact
 // single-range responses when that happens, so the browser can seek immediately.
-async function publicVideo(request,assets){
-  const url=new URL('/assets/discover-tiedchain.mp4',request.url);
+async function publicVideo(request,assets,path){
+  if(!publicVideoPaths.has(path))return error('not_found',404);
+  const url=new URL(path,request.url);
   const head=request.method==='HEAD';
   const source=await assets.fetch(new Request(url,{method:request.method}));
   if(source.status!==200)return source;
@@ -39,7 +41,7 @@ async function publicVideo(request,assets){
   const parts=range?.match(/^bytes=(\d*)-(\d*)$/i);
   if(head||!parts||(!parts[1]&&!parts[2])||!matchesValidator)
     return new Response(head?null:source.body,{status:200,headers});
-  // The only file permitted on this path is the small, public introduction video.
+  // Only the three explicitly allowlisted public videos can reach this path.
   const data=new Uint8Array(await source.arrayBuffer());
   const total=data.byteLength;
   let first=parts[1]?Number(parts[1]):Math.max(0,total-Number(parts[2]));
@@ -172,9 +174,9 @@ export function createHandler({verifyGoogle,verifyFirebase,firebaseVerificationR
       if(method==='GET'||method==='HEAD'){
         if(path==='/privacy'||path==='/privacy/')return env.ASSETS.fetch(new Request(new URL('/privacy.html',url.origin),{method}));
         if(path==='/terms'||path==='/terms/')return env.ASSETS.fetch(new Request(new URL('/terms.html',url.origin),{method}));
-        // Only the promotional video is public; demo/tutorial media remains protected.
-        if(path==='/assets/discover-tiedchain.mp4'){
-          return publicVideo(request,env.ASSETS);
+        // Public training clips and promotional video only, not workbooks or other workspace assets.
+        if(publicVideoPaths.has(path)){
+          return publicVideo(request,env.ASSETS,path);
         }
         // Serve static, crawlable marketing pages. Never publish the sign-in page or workspace.
         const normalized=path.replace(/\/$/,'');
@@ -224,9 +226,6 @@ export function createHandler({verifyGoogle,verifyFirebase,firebaseVerificationR
           return result({counts:results});
         }
         if(!/^\/(?:workspace\.(?:js|css)|(?:assets|sample|pdfjs)\/[a-zA-Z0-9_./-]+)$/.test(path) || path.includes('..'))return error('not_found',404);
-        if(path==='/assets/tutorials/demand-forecast.mp4'||path==='/assets/tutorials/stock-recovery.mp4'){
-          return publicVideo(request,env.ASSETS);
-        }
         return env.ASSETS.fetch(new Request(new URL(path,url.origin),{method}));
       }
       if(method!=='POST'||!path.startsWith('/api/'))return error('method',405);
